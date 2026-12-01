@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: forksy-backend
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/forksy}
+    username: ${DB_USERNAME:forksy}
+    password: ${DB_PASSWORD}
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+
+forksy:
+  frontend-origin: ${FORKSY_FRONTEND_ORIGIN:http://localhost:3000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

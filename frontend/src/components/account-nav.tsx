@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { ApiError, apiRequest, apiRequestWithCsrf } from "@/lib/api";
+import type { Account } from "@/lib/api";
+
+export function AccountNav() {
+  const [account, setAccount] = useState<Account | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadAccount() {
+      try {
+        const response = await apiRequest("/api/v1/auth/me");
+        const currentAccount = (await response.json()) as Account;
+        if (active) {
+          setAccount(currentAccount);
+        }
+      } catch (requestError) {
+        if (!(requestError instanceof ApiError && requestError.status === 401) && active) {
+          setError("Account details could not be loaded.");
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadAccount();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function signOut() {
+    setError(null);
+    setIsSigningOut(true);
+
+    try {
+      await apiRequestWithCsrf("/api/v1/auth/logout", { method: "POST" });
+      setAccount(null);
+    } catch {
+      setError("Could not sign out. Please try again.");
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
+  if (isLoading) {
+    return <p className="sidebar-status">Checking account…</p>;
+  }
+
+  if (account) {
+    return (
+      <div className="sidebar-account">
+        <span className="sidebar-label">Signed in as</span>
+        <span className="account-name">{account.displayName}</span>
+        <span className="account-email">{account.email}</span>
+        <button
+          className="sidebar-action"
+          disabled={isSigningOut}
+          onClick={signOut}
+          type="button"
+        >
+          {isSigningOut ? "Signing out…" : "Sign out"}
+        </button>
+        {error && (
+          <span className="sidebar-error" role="alert">
+            {error}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="sidebar-account">
+      <span className="sidebar-label">Your account</span>
+      <Link href="/login">Sign in</Link>
+      <Link href="/register">Create account</Link>
+      {error && (
+        <span className="sidebar-error" role="alert">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,749 @@
+openapi: 3.1.0
+info:
+  title: Forksy API
+  version: 1.0.0
+  description: >
+    Account and session endpoints, conversation draft editing, publishing,
+    fork creation, and visibility-aware conversation reads are implemented.
+    Public conversation discovery uses PostgreSQL-backed search and filters.
+    Provider-specific transcript formats remain planned.
+    Messages are ordered by array position and may contain plain text or Markdown.
+servers:
+  - url: http://localhost:8080
+security:
+  - cookieAuth: []
+paths:
+  /api/v1/auth/csrf:
+    get:
+      operationId: getCsrfToken
+      summary: Obtain a CSRF token for a browser session
+      security: []
+      responses:
+        "200":
+          description: CSRF token and required request header name
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsrfToken"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/auth/register:
+    post:
+      operationId: registerAccount
+      summary: Create an account with an email and password
+      description: Registration does not send email or call an external identity provider.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterAccountRequest"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      summary: Authenticate and create a server-side session
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated account; a session cookie is set
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/auth/me:
+    get:
+      operationId: getCurrentAccount
+      summary: Get the authenticated account
+      responses:
+        "200":
+          description: Current account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      summary: Invalidate the current session
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      responses:
+        "204":
+          description: Session invalidated
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/conversations:
+    get:
+      operationId: listPublicConversations
+      summary: List public published conversations
+      description: >
+        Returns lightweight conversation cards with database-side pagination.
+        Search is case-insensitive across titles and descriptions. Multiple tag
+        values are combined with AND. Only published public conversations are
+        included in items and available facets.
+      security:
+        - {}
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          description: Zero-based page index.
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          description: Number of results to return.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: q
+          in: query
+          description: Case-insensitive substring search across titles and descriptions.
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+        - name: category
+          in: query
+          description: Exact category filter; matching is case-insensitive.
+          required: false
+          schema:
+            type: string
+            maxLength: 80
+        - name: tag
+          in: query
+          description: Repeat for multiple tags; every selected tag must match.
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            maxItems: 10
+            items:
+              type: string
+              minLength: 1
+              maxLength: 40
+        - name: sort
+          in: query
+          description: Newest published first or most publicly forked first.
+          required: false
+          schema:
+            type: string
+            enum: [newest, most_forked]
+            default: newest
+      responses:
+        "200":
+          description: A page of public conversation cards and public-only facets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationDiscovery"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      operationId: createConversation
+      summary: Create a conversation draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversationRequest"
+      responses:
+        "201":
+          description: Conversation created
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/conversations/{conversationId}:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getConversation
+      summary: Read a conversation visible to the caller
+      description: >
+        Public and unlisted published conversations are readable by anyone.
+        Draft, archived, or private conversations are readable only by their owner.
+        Unavailable and unauthorized conversations both return 404.
+      security:
+        - {}
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Conversation found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      operationId: updateConversationDraft
+      summary: Update an owned conversation draft
+      description: Only the draft owner can replace its metadata and ordered messages.
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversationRequest"
+      responses:
+        "200":
+          description: Updated conversation draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/conversations/{conversationId}/fork:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: forkConversation
+      summary: Create a private draft from a published public or unlisted conversation
+      description: Copies the ordered transcript and source metadata into a separate draft linked to its parent.
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      responses:
+        "201":
+          description: Fork created
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/conversations/{conversationId}/publish:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: publishConversation
+      summary: Publish an owned conversation draft
+      description: Only the draft owner can publish; drafts must contain at least one message.
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      responses:
+        "200":
+          description: Published conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+  parameters:
+    CsrfToken:
+      name: X-XSRF-TOKEN
+      in: header
+      description: Token returned by GET /api/v1/auth/csrf; preserve its CSRF cookie too.
+      required: true
+      schema:
+        type: string
+  schemas:
+    RegisterAccountRequest:
+      type: object
+      additionalProperties: false
+      required: [email, displayName, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: '\S'
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 128
+          writeOnly: true
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          maxLength: 128
+          writeOnly: true
+    Account:
+      type: object
+      additionalProperties: false
+      required: [id, email, displayName, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+        createdAt:
+          type: string
+          format: date-time
+    CsrfToken:
+      type: object
+      additionalProperties: false
+      required: [token, headerName]
+      properties:
+        token:
+          type: string
+        headerName:
+          type: string
+    CreateConversationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - messages
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '\S'
+          description: Must contain at least one non-whitespace character.
+        description:
+          type: string
+          maxLength: 2000
+        visibility:
+          type: string
+          enum: [private, unlisted, public]
+          default: private
+          description: Visibility to apply when this draft is published; drafts remain owner-only.
+        sourceProvider:
+          type: string
+          maxLength: 80
+        sourceModel:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          maxLength: 80
+          description: Optional free-form discovery category.
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          description: Messages in chronological order; array indexes become zero-based positions.
+          items:
+            $ref: "#/components/schemas/CreateMessageRequest"
+    CreateMessageRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - role
+        - content
+      properties:
+        role:
+          type: string
+          enum: [system, user, assistant, tool]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 100000
+          description: Plain text or Markdown content; provider-specific structured payloads are not supported.
+        contentFormat:
+          type: string
+          enum: [text/plain, text/markdown]
+          default: text/markdown
+        authoredAt:
+          type: [string, "null"]
+          format: date-time
+          description: Optional timestamp from the source transcript, distinct from Forksy's ingestion time.
+    Conversation:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - ownerId
+        - ownerDisplayName
+        - title
+        - description
+        - status
+        - visibility
+        - sourceProvider
+        - sourceModel
+        - category
+        - tags
+        - messages
+        - createdAt
+        - updatedAt
+        - publishedAt
+        - parentConversationId
+      properties:
+        id:
+          type: string
+          format: uuid
+        ownerId:
+          type: string
+          format: uuid
+        ownerDisplayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '\S'
+        description:
+          type: [string, "null"]
+          maxLength: 2000
+        status:
+          type: string
+          enum: [draft, published, archived]
+        visibility:
+          type: string
+          enum: [private, unlisted, public]
+        sourceProvider:
+          type: [string, "null"]
+          maxLength: 80
+        sourceModel:
+          type: [string, "null"]
+          maxLength: 120
+        category:
+          type: [string, "null"]
+          maxLength: 80
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        parentConversationId:
+          type: [string, "null"]
+          format: uuid
+        publishedAt:
+          type: [string, "null"]
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Message:
+      type: object
+      additionalProperties: false
+      required: [id, position, role, content, contentFormat, authoredAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        position:
+          type: integer
+          minimum: 0
+        role:
+          type: string
+          enum: [system, user, assistant, tool]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 100000
+        contentFormat:
+          type: string
+          enum: [text/plain, text/markdown]
+        authoredAt:
+          type: [string, "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    ConversationCard:
+      type: object
+      additionalProperties: false
+      required: [id, title, description, creator, sourceProvider, sourceModel, messageCount, forkCount, category, tags, createdAt, publishedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '\S'
+        description:
+          type: [string, "null"]
+          maxLength: 2000
+        creator:
+          type: object
+          additionalProperties: false
+          required: [id, displayName]
+          properties:
+            id:
+              type: string
+              format: uuid
+            displayName:
+              type: string
+              minLength: 1
+              maxLength: 80
+        sourceProvider:
+          type: [string, "null"]
+          maxLength: 80
+        sourceModel:
+          type: [string, "null"]
+          maxLength: 120
+        messageCount:
+          type: integer
+          minimum: 0
+        forkCount:
+          type: integer
+          minimum: 0
+          description: Count of published public forks.
+        category:
+          type: [string, "null"]
+          maxLength: 80
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+        createdAt:
+          type: string
+          format: date-time
+        publishedAt:
+          type: string
+          format: date-time
+    ConversationDiscovery:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages, facets]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversationCard"
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+        facets:
+          type: object
+          additionalProperties: false
+          required: [categories, tags]
+          properties:
+            categories:
+              type: array
+              items:
+                type: string
+                maxLength: 80
+            tags:
+              type: array
+              items:
+                type: string
+                maxLength: 40
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+      description: RFC 9457 problem details.
+  responses:
+    BadRequest:
+      description: Request is invalid
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: Authentication is required
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: CSRF validation failed or the request is not permitted
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: The resource conflicts with the requested operation.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: Conversation was not found or is not visible
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InternalError:
+      description: An unexpected server error occurred
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

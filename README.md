@@ -1,0 +1,123 @@
+# Forksy
+
+[![CI](https://github.com/Koushik1244/Forksy/actions/workflows/ci.yml/badge.svg)](https://github.com/Koushik1244/Forksy/actions/workflows/ci.yml)
+
+Forksy is a platform for publishing, discovering, reading, and forking AI conversations — like GitHub for conversations with AI.
+
+> **Project status:** Phases 0–5 are complete. PostgreSQL 18 starts from Compose, Flyway V1–V3 initialize a fresh database, and the backend health endpoint reports `UP`. Users can register, publish and fork conversations, and discover public records through database-paginated search and filters. AI-provider integrations remain future work and must use a usable free tier.
+
+## Technology
+
+- **Frontend:** Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui
+- **Backend:** Java 21, Spring Boot, Spring Security, Spring JDBC, Flyway, REST
+- **Database:** PostgreSQL
+
+## Architecture
+
+```text
+Browser ── REST ──> Next.js frontend ── REST ──> Spring Boot backend ── JDBC ──> PostgreSQL
+                                                           │
+                                                           └── AI provider adapters (future)
+```
+
+The frontend and backend are separate applications. The backend keeps account/session security, conversation management, and future AI-provider integrations in separate modules. Spring JDBC provides database access without committing the project to an ORM yet.
+
+## Project structure
+
+```text
+.
+├── backend/
+│   ├── src/main/java/com/forksy/backend/
+│   │   ├── ForksyBackendApplication.java
+│   │   ├── auth/                 # Account registration and session security
+│   │   ├── config/SecurityConfig.java
+│   │   └── conversation/         # Drafts, publishing, forking, and access-aware reads
+│   ├── src/main/resources/
+│   │   ├── application.yml
+│   │   ├── openapi.yaml
+│   │   └── db/migration/         # Versioned PostgreSQL schema
+│   ├── src/test/java/com/forksy/backend/
+│   └── pom.xml
+├── frontend/
+│   ├── src/app/                 # App Router pages and global styles
+│   ├── src/components/ui/       # shadcn/ui components
+│   ├── src/lib/                 # Frontend utilities
+│   ├── package.json
+│   └── components.json
+├── compose.yaml                 # Local PostgreSQL service
+├── .env.example
+└── README.md
+```
+
+## Requirements
+
+- Node.js 20.9 or newer and npm
+- Java 21
+- Docker with the Compose plugin
+
+## Run locally
+
+1. From the project root, copy the example environment file and set `POSTGRES_PASSWORD` and `DB_PASSWORD` to the same local-only password:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Start PostgreSQL:
+
+   ```powershell
+   docker compose up -d
+   ```
+
+3. In one terminal, start the backend:
+
+   ```powershell
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
+
+   The backend reads the root `.env` file when started from `backend/`. Flyway applies versioned database migrations during startup.
+
+4. In a second terminal, start the frontend:
+
+   ```powershell
+   cd frontend
+   npm run dev
+   ```
+
+   Open `http://localhost:3000`. To use a non-default backend URL, set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local`.
+
+The local database port and backend listener are bound to loopback by default. For a containerized or remote deployment, set `SERVER_ADDRESS` to the required interface and explicitly configure network access; do not expose PostgreSQL publicly.
+
+## Health check and account security
+
+The backend exposes Spring Boot Actuator health at `http://localhost:8080/actuator/health`. The response includes database connectivity: expect HTTP 200 with `"status":"UP"` when PostgreSQL is available; otherwise the health status will be down.
+
+Account endpoints are under `/api/v1/auth`: register with an email and password, log in to receive a server-side session cookie, read the current account, and log out. The frontend provides `/register` and `/login`. Passwords are stored as PBKDF2 hashes; email is normalized to lowercase and unique. Authentication does not call an external identity or email API.
+
+Cookie-authenticated state-changing requests require a CSRF token. Fetch `GET /api/v1/auth/csrf`, preserve its `XSRF-TOKEN` cookie, and send the returned token in the `X-XSRF-TOKEN` header. The browser frontend sends requests with credentials enabled. Authenticated users can create conversations at `/conversations/new`; owners can edit drafts at `/conversations/{id}/edit` and publish them from the record page. A signed-in reader can fork a published public or unlisted conversation; forks are independent drafts with ordered message copies and a parent link. Transcript messages retain their order, Markdown renders without raw HTML, and provider, model, author, visibility, and available timestamps are shown. Public and unlisted published conversations are readable without an account; drafts, archived conversations, and private conversations are owner-only, and inaccessible conversations return 404.
+
+The public Explore page is available at `/explore`. `GET /api/v1/conversations` returns lightweight cards only for published public conversations, with zero-based `page`, `size` (default 20, maximum 100), case-insensitive title/description search (`q`), category filtering, repeated `tag` filters (all selected tags must match), and `sort=newest|most_forked`. Facets are derived only from public records; popular sorting counts published public forks. Cards do not include transcript bodies.
+
+This is an early account foundation, not a production-ready identity system. Email verification, password reset, rate limiting, and production HTTPS/cookie configuration remain future work.
+
+## Checks
+
+Run frontend lint and production build:
+
+```powershell
+cd frontend
+npm run lint
+npm run build
+```
+
+Run backend tests:
+
+```powershell
+cd backend
+.\mvnw.cmd test
+```
+
+## Roadmap
+
+See [ROADMAP.md](./ROADMAP.md) for the phased plan, exit criteria, and MVP scope.
