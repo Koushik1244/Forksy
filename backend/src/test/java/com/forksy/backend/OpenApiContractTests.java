@@ -71,6 +71,9 @@ class OpenApiContractTests {
 				paths.get("/api/v1/conversations/{conversationId}/publish"),
 				"publish resource");
 		Map<?, ?> publishOperation = asMap(publishResource.get("post"), "publish operation");
+		Map<?, ?> unpublishResource = asMap(
+				paths.get("/api/v1/conversations/{conversationId}/unpublish"), "unpublish resource");
+		Map<?, ?> unpublishOperation = asMap(unpublishResource.get("post"), "unpublish operation");
 		Map<?, ?> updateOperation = asMap(conversationResource.get("put"), "draft update operation");
 		Map<?, ?> forkResource = asMap(
 				paths.get("/api/v1/conversations/{conversationId}/fork"),
@@ -88,6 +91,8 @@ class OpenApiContractTests {
 				"Draft creation should inherit the API's cookie-authenticated-by-default security");
 		assertTrue(!publishOperation.containsKey("security"),
 				"Publishing should inherit the API's cookie-authenticated-by-default security");
+		assertTrue(!unpublishOperation.containsKey("security"),
+				"Unpublishing should inherit the API's cookie-authenticated-by-default security");
 		assertTrue(!updateOperation.containsKey("security"),
 				"Draft updates should inherit the API's cookie-authenticated-by-default security");
 		assertTrue(!forkOperation.containsKey("security"),
@@ -96,6 +101,7 @@ class OpenApiContractTests {
 		assertCsrfHeaderRequired(loginOperation);
 		assertCsrfHeaderRequired(logoutOperation);
 		assertCsrfHeaderRequired(publishOperation);
+		assertCsrfHeaderRequired(unpublishOperation);
 		assertCsrfHeaderRequired(updateOperation);
 		assertCsrfHeaderRequired(forkOperation);
 	}

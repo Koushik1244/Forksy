@@ -91,30 +91,22 @@ class ConversationRepository {
 		return updated;
 	}
 
-	Optional<UUID> createFork(
-			UUID sourceId,
-			UUID ownerId,
-			ConversationResponse source) {
+	Optional<UUID> createFork(UUID sourceId, UUID ownerId) {
 		List<UUID> createdIds = jdbcTemplate.query(
 				"""
 				INSERT INTO conversations (
 					owner_id, title, description, visibility, source_provider, source_model,
 					parent_conversation_id, category
 				)
-				SELECT ?, ?, ?, ?, ?, ?, id, ?
+				SELECT ?, title, description, visibility, source_provider, source_model, id, category
 				FROM conversations
 				WHERE id = ? AND status = 'published'
 				  AND visibility IN ('public', 'unlisted')
+				FOR SHARE
 				RETURNING id
 				""",
 				(resultSet, rowNumber) -> resultSet.getObject("id", UUID.class),
 				ownerId,
-				source.title(),
-				source.description(),
-				source.visibility(),
-				source.sourceProvider(),
-				source.sourceModel(),
-				source.category(),
 				sourceId);
 		if (createdIds.isEmpty()) {
 			return Optional.empty();
@@ -154,6 +146,17 @@ class ConversationRepository {
 				  AND EXISTS (
 				      SELECT 1 FROM messages m WHERE m.conversation_id = conversations.id
 				  )
+				""",
+				conversationId,
+				ownerId);
+	}
+
+	int unpublishConversation(UUID conversationId, UUID ownerId) {
+		return jdbcTemplate.update(
+				"""
+				UPDATE conversations
+				SET status = 'draft', published_at = NULL, updated_at = CURRENT_TIMESTAMP
+				WHERE id = ? AND owner_id = ? AND status = 'published'
 				""",
 				conversationId,
 				ownerId);

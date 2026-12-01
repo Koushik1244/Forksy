@@ -524,6 +524,58 @@ class ConversationAccessIntegrationTests {
 	}
 
 	@Test
+	void onlyOwnerCanUnpublishAndTheRecordBecomesAnEditableDraft() throws Exception {
+		MockHttpSession owner = authenticatedSession("unpublish-owner@example.test", "Unpublish Owner");
+		MockHttpSession reader = authenticatedSession("unpublish-reader@example.test", "Unpublish Reader");
+		CsrfCookie ownerCsrf = csrfCookie(owner);
+		CsrfCookie readerCsrf = csrfCookie(reader);
+		String title = "Unpublish example transcript";
+		UUID id = createConversation(owner, ownerCsrf, title, null, null, List.of(), "public");
+		publishConversation(owner, ownerCsrf, id);
+		UUID forkId = forkConversation(reader, readerCsrf, id, true);
+		String unpublishPath = "/api/v1/conversations/{conversationId}/unpublish";
+		String detailPath = "/api/v1/conversations/{conversationId}";
+
+		mockMvc.perform(post(unpublishPath, id).session(reader)
+						.cookie(readerCsrf.cookie()).header(readerCsrf.headerName(), readerCsrf.token()))
+				.andExpect(status().isNotFound());
+		mockMvc.perform(post(unpublishPath, id).session(owner))
+				.andExpect(status().isForbidden());
+		mockMvc.perform(post(unpublishPath, id).session(owner)
+						.cookie(ownerCsrf.cookie()).header(ownerCsrf.headerName(), ownerCsrf.token()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("draft"))
+				.andExpect(jsonPath("$.visibility").value("public"))
+				.andExpect(jsonPath("$.publishedAt").doesNotExist())
+				.andExpect(jsonPath("$.messages.length()").value(1));
+		mockMvc.perform(get(detailPath, id)).andExpect(status().isNotFound());
+		mockMvc.perform(get(detailPath, id).session(reader)).andExpect(status().isNotFound());
+		mockMvc.perform(get(detailPath, forkId))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.parentConversationId").value(id.toString()));
+		mockMvc.perform(get("/api/v1/conversations").param("q", title))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.items[0].id").value(forkId.toString()));
+		mockMvc.perform(post(unpublishPath, id).session(owner)
+						.cookie(ownerCsrf.cookie()).header(ownerCsrf.headerName(), ownerCsrf.token()))
+				.andExpect(status().isConflict());
+		mockMvc.perform(put(detailPath, id).session(owner)
+						.cookie(ownerCsrf.cookie()).header(ownerCsrf.headerName(), ownerCsrf.token())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"title":"Revised title","visibility":"public","messages":[
+								  {"role":"user","content":"A revised message"}
+								]}
+								"""))
+				.andExpect(status().isOk());
+		publishConversation(owner, ownerCsrf, id);
+		mockMvc.perform(get(detailPath, id))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.title").value("Revised title"));
+	}
+
+	@Test
 	void ownedListingIncludesDraftsPublicationsAndForksButExcludesOtherAccounts() throws Exception {
 		MockHttpSession owner = authenticatedSession("listing-owner@example.test", "Listing Owner");
 		MockHttpSession other = authenticatedSession("listing-other@example.test", "Other Owner");

@@ -19,7 +19,7 @@ async function post(request: APIRequestContext, path: string, data: object) {
   return response;
 }
 
-async function createDraft(request: APIRequestContext) {
+async function createDraft(request: APIRequestContext, visibility = "private") {
   const accountId = randomUUID();
   const credentials = {
     email: `browser-${accountId}@example.test`,
@@ -32,6 +32,7 @@ async function createDraft(request: APIRequestContext) {
   await post(request, "/api/v1/auth/login", credentials);
   const response = await post(request, "/api/v1/conversations", {
     title: `Browser draft ${accountId}`,
+    visibility,
     messages: [
       { role: "user", content: draftMessage, authoredAt: originalTimestamp },
     ],
@@ -78,4 +79,30 @@ test("authors can reopen a saved draft from My conversations", async ({ page }) 
   await expect(page.getByRole("heading", { name: "My conversations" })).toBeVisible();
   await page.getByRole("link", { name: draft.title }).click();
   await expect(page.getByText(draftMessage)).toBeVisible();
+});
+
+test("unpublishing removes a conversation from Explore and reader access", async ({ page, browser, baseURL }) => {
+  const draft = await createDraft(page.request, "public");
+  const path = `/conversations/${draft.id}`;
+  await post(page.request, `/api/v1${path}/publish`, {});
+
+  const visitor = await browser.newPage({ baseURL });
+  try {
+    await visitor.goto("/explore");
+    await expect(visitor.getByRole("link", { name: draft.title })).toBeVisible();
+
+    await page.goto(path);
+    await page.getByRole("button", { name: "Unpublish", exact: true }).click();
+    await page.getByRole("button", { name: "Return to draft" }).click();
+    await expect(page.getByRole("link", { name: "Edit draft" })).toBeVisible();
+
+    await visitor.reload();
+    await visitor.getByRole("searchbox").fill(draft.title);
+    await visitor.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(visitor.getByRole("heading", { name: "No public conversations match these filters" })).toBeVisible();
+    await visitor.goto(path);
+    await expect(visitor.getByRole("heading", { name: "Conversation not available" })).toBeVisible();
+  } finally {
+    await visitor.close();
+  }
 });

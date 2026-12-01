@@ -35,6 +35,9 @@ export function ConversationPage({ conversationId }: ConversationPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+  const [showUnpublishConfirmation, setShowUnpublishConfirmation] = useState(false);
+  const [isUnpublishing, setIsUnpublishing] = useState(false);
+  const [unpublishError, setUnpublishError] = useState<string | null>(null);
   const [isForking, setIsForking] = useState(false);
   const [forkError, setForkError] = useState<string | null>(null);
 
@@ -119,6 +122,23 @@ export function ConversationPage({ conversationId }: ConversationPageProps) {
     }
   }
 
+  async function unpublishConversation() {
+    setUnpublishError(null);
+    setIsUnpublishing(true);
+    try {
+      const response = await apiRequestWithCsrf(
+        `/api/v1/conversations/${encodeURIComponent(conversationId)}/unpublish`,
+        { method: "POST" },
+      );
+      setConversation((await response.json()) as Conversation);
+      setShowUnpublishConfirmation(false);
+    } catch (requestError) {
+      setUnpublishError(getErrorMessage(requestError));
+    } finally {
+      setIsUnpublishing(false);
+    }
+  }
+
   const isOwner =
     conversation !== null && account?.id === conversation.ownerId;
   const canPublish =
@@ -128,6 +148,7 @@ export function ConversationPage({ conversationId }: ConversationPageProps) {
   const canFork =
     conversation?.status === "published" &&
     conversation.visibility !== "private";
+  const canUnpublish = isOwner && conversation.status === "published";
 
   return (
     <AppShell
@@ -187,6 +208,16 @@ export function ConversationPage({ conversationId }: ConversationPageProps) {
               )}
             </div>
             <div className="reading-actions">
+              {canUnpublish && (
+                <button
+                  className="button button-outline"
+                  disabled={showUnpublishConfirmation}
+                  onClick={() => setShowUnpublishConfirmation(true)}
+                  type="button"
+                >
+                  Unpublish
+                </button>
+              )}
               {isOwner && conversation.status === "draft" && (
                 <Link
                   className="button button-outline"
@@ -215,6 +246,30 @@ export function ConversationPage({ conversationId }: ConversationPageProps) {
                 ))}
             </div>
           </header>
+
+          {canUnpublish && showUnpublishConfirmation && (
+            <section className="unpublish-confirmation" aria-labelledby="unpublish-heading">
+              <h2 id="unpublish-heading">Return this conversation to a draft?</h2>
+              <p>The shared link will stop working for readers. Existing forks keep their copies.</p>
+              <div className="reading-actions">
+                <button className="button button-primary" type="button" disabled={isUnpublishing} onClick={unpublishConversation}>
+                  {isUnpublishing ? "Unpublishing…" : "Return to draft"}
+                </button>
+                <button
+                  className="button button-outline"
+                  disabled={isUnpublishing}
+                  onClick={() => {
+                    setShowUnpublishConfirmation(false);
+                    setUnpublishError(null);
+                  }}
+                  type="button"
+                >
+                  Cancel
+                </button>
+              </div>
+              {unpublishError && <p className="form-error" role="alert">{unpublishError}</p>}
+            </section>
+          )}
 
           {forkError && (
             <p className="form-error publish-error" role="alert">

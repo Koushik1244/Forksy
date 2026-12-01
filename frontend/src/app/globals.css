@@ -1332,6 +1332,19 @@ textarea:focus-visible {
   margin-top: 16px;
 }
 
+.unpublish-confirmation {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--catalogue-line);
+  background: var(--catalogue-white);
+}
+
+.unpublish-confirmation h2 {
+  font-weight: 650;
+}
+
 .reading-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);

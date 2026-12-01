@@ -10,11 +10,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 class ConversationExceptionHandler {
 
 	@ExceptionHandler(ConversationConflictException.class)
-	ResponseEntity<ProblemDetail> conversationConflict() {
-		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-				HttpStatus.CONFLICT,
-				"Only an owned draft containing at least one message can be published.");
-		problem.setTitle("Conversation cannot be published");
+	ResponseEntity<ProblemDetail> conversationConflict(ConversationConflictException exception) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+		problem.setTitle(exception.title());
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
 	}
 

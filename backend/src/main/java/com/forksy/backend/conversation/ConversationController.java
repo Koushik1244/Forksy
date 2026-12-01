@@ -92,6 +92,13 @@ class ConversationController {
 		return conversationService.publishDraft(conversationId, principal.id());
 	}
 
+	@PostMapping("/{conversationId}/unpublish")
+	ConversationResponse unpublishConversation(
+			@PathVariable UUID conversationId,
+			@AuthenticationPrincipal AccountPrincipal principal) {
+		return conversationService.unpublishConversation(conversationId, principal.id());
+	}
+
 	@GetMapping("/{conversationId}")
 	ConversationResponse getConversation(
 			@PathVariable UUID conversationId,

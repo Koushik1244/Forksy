@@ -101,6 +101,8 @@ The public Explore page is available at `/explore`. `GET /api/v1/conversations` 
 
 Signed-in authors can reopen their drafts, publications, and forks from `/conversations/mine`. The corresponding `GET /api/v1/conversations/mine` endpoint pages through the current account's records, newest update first, without loading transcripts.
 
+An owner can unpublish a conversation from its record page. It returns to an editable draft, disappears from Explore, and stays available to the owner. Existing forks retain their own copies.
+
 This is an early account foundation, not a production-ready identity system. Email verification, password reset, rate limiting, and production HTTPS/cookie configuration remain future work.
 
 ## Checks
