@@ -6,7 +6,11 @@ import { useEffect, useState } from "react";
 import { ApiError, apiRequest, apiRequestWithCsrf } from "@/lib/api";
 import type { Account } from "@/lib/api";
 
-export function AccountNav() {
+interface AccountNavProps {
+  onSignedOut: () => void;
+}
+
+export function AccountNav({ onSignedOut }: AccountNavProps) {
   const [account, setAccount] = useState<Account | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,12 +49,16 @@ export function AccountNav() {
 
     try {
       await apiRequestWithCsrf("/api/v1/auth/logout", { method: "POST" });
-      setAccount(null);
-    } catch {
-      setError("Could not sign out. Please try again.");
-    } finally {
-      setIsSigningOut(false);
+    } catch (requestError) {
+      if (!(requestError instanceof ApiError && requestError.status === 401)) {
+        setError("Could not sign out. Please try again.");
+        setIsSigningOut(false);
+        return;
+      }
     }
+
+    setAccount(null);
+    onSignedOut();
   }
 
   if (isLoading) {

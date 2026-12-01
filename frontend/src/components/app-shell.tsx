@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { AccountNav } from "@/components/account-nav";
 
@@ -18,6 +20,13 @@ export function AppShell({
   actions,
   children,
 }: AppShellProps) {
+  const [hasSignedOut, setHasSignedOut] = useState(false);
+
+  function returnHomeAfterSignOut() {
+    setHasSignedOut(true);
+    window.location.replace("/");
+  }
+
   return (
     <div className="app-shell">
       <aside className="app-sidebar">
@@ -50,14 +59,22 @@ export function AppShell({
             New conversation
           </Link>
         </nav>
-        <AccountNav />
+        <AccountNav onSignedOut={returnHomeAfterSignOut} />
       </aside>
       <div className="app-content">
-        <header className="app-header">
-          <p className="breadcrumb">{breadcrumb}</p>
-          <div className="header-actions">{actions}</div>
-        </header>
-        <main className="page-content">{children}</main>
+        {hasSignedOut ? (
+          <main className="page-content">
+            <p className="status-message" role="status">Signed out. Returning home…</p>
+          </main>
+        ) : (
+          <>
+            <header className="app-header">
+              <p className="breadcrumb">{breadcrumb}</p>
+              <div className="header-actions">{actions}</div>
+            </header>
+            <main className="page-content">{children}</main>
+          </>
+        )}
       </div>
     </div>
   );
