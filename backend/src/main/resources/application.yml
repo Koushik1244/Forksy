@@ -44,7 +44,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: ${FORKSY_ACTUATOR_ENDPOINTS:health}
   endpoint:
     health:
       probes:

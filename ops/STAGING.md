@@ -50,10 +50,22 @@ WHERE email = 'moderator@example.test' AND email_verified_at IS NOT NULL;
 
 Open **Moderation** in the account navigation. Moderators can dismiss a report or archive the conversation. Set the flag to FALSE to revoke access.
 
+## Watch health and metrics
+
+Start the monitoring profile from the repository root:
+
+```powershell
+docker compose --env-file .env.staging.example -f compose.staging.yaml --profile monitoring up --build -d
+```
+
+Open Prometheus at http://127.0.0.1:9090. Query **up{job="forksy"}** to check that the backend is being scraped. The **ForksyBackendUnavailable** alert appears under **Alerts** if scraping fails for one minute. Prometheus scrapes the backend on the Docker network. Caddy serves **/healthz** to the host and keeps the metrics endpoint off the HTTPS route.
+
+Use **docker compose --env-file .env.staging.example -f compose.staging.yaml logs -f backend proxy** to inspect application and proxy logs. Backend staging logs use structured JSON. See [Backup and recovery](./RECOVERY.md) for image tagging, application rollback, and database restore.
+
 ## Stop the stack
 
 ```powershell
-docker compose --env-file .env.staging.example -f compose.staging.yaml down
+docker compose --env-file .env.staging.example -f compose.staging.yaml --profile monitoring down
 ```
 
 This keeps the staging database and Caddy's local certificate in their named volumes.

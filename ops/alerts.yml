@@ -1,0 +1,10 @@
+groups:
+  - name: forksy-staging
+    rules:
+      - alert: ForksyBackendUnavailable
+        expr: up{job="forksy"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Forksy backend metrics have been unavailable for one minute
