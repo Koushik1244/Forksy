@@ -107,6 +107,35 @@ An owner can unpublish a conversation from its record page. It returns to an edi
 
 Signed-in readers can report a published public or unlisted conversation. Verified moderators can review reports, dismiss them, or archive the conversation to remove it from public access. See [Local staging](./ops/STAGING.md#review-reports) for moderator access setup.
 
+## Import a transcript
+
+Open **New conversation**, select a JSON file under **Import transcript JSON**, then choose **Load into editor**. Review the imported fields and create the draft. Loading sets the visibility to Private and keeps message order, source details, and timestamp precision.
+
+The importer accepts Forksy's normalized JSON format. Files may contain up to 1,000 messages and be up to 8 MiB. Each message needs a role (**system**, **user**, **assistant**, or **tool**) and content. Use **text/plain** or **text/markdown** for the format. Optional timestamps use ISO 8601 with a time zone and up to six fractional digits.
+
+```json
+{
+  "title": "Questions for a book club",
+  "description": "A discussion guide for the first chapter",
+  "sourceProvider": "Example provider",
+  "sourceModel": "Example model",
+  "category": "Reading",
+  "tags": ["book club"],
+  "messages": [
+    {
+      "role": "user",
+      "content": "What should the group discuss first?",
+      "contentFormat": "text/plain",
+      "authoredAt": "2026-12-01T10:25:30.125Z"
+    },
+    {
+      "role": "assistant",
+      "content": "Start with the narrator and the setting."
+    }
+  ]
+}
+```
+
 Login, registration, and email requests are rate limited per client address and normalized email in 15-minute windows. A limited request returns HTTP 429 and a Retry-After header. Deploy behind a trusted proxy before enabling forwarded headers.
 
 Enable email verification and password recovery with `FORKSY_ACCOUNT_EMAILS_ENABLED=true` and set `FORKSY_SMTP_HOST`, `FORKSY_SMTP_PORT`, `FORKSY_MAIL_FROM`, and `FORKSY_FRONTEND_ORIGIN` for the deployment. For an authenticated SMTP relay, set `FORKSY_SMTP_AUTH=true`, `FORKSY_SMTP_USERNAME`, and `FORKSY_SMTP_PASSWORD`. Set `FORKSY_SMTP_STARTTLS=true` to require STARTTLS. Provide credentials through the deployment's secret manager. With email enabled, registration returns the same response for new and existing addresses and users verify their email before signing in. Password reset links expire after 30 minutes and changing a password invalidates existing sessions. Local development defaults to immediate registration with email disabled.

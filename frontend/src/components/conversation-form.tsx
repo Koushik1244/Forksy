@@ -7,6 +7,7 @@ import { Plus, X } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { ApiError, apiRequest, apiRequestWithCsrf, getErrorMessage } from "@/lib/api";
 import type { Account, Conversation } from "@/lib/api";
+import { maxTranscriptBytes, parseTranscriptImport, type ImportedTranscript } from "@/lib/transcript-import";
 
 type MessageRole = "system" | "user" | "assistant" | "tool";
 type ContentFormat = "text/plain" | "text/markdown";
@@ -48,6 +49,7 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
   const [tagsText, setTagsText] = useState("");
+  const [originalTags, setOriginalTags] = useState<string[] | null>(null);
   const [sourceProvider, setSourceProvider] = useState("");
   const [sourceModel, setSourceModel] = useState("");
   const [visibility, setVisibility] = useState<Visibility>("private");
@@ -62,6 +64,10 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
   ]);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isReadingImport, setIsReadingImport] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importStatus, setImportStatus] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<ImportedTranscript | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -89,6 +95,7 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
             setDescription(conversation.description ?? "");
             setCategory(conversation.category ?? "");
             setTagsText(conversation.tags.join(", "));
+            setOriginalTags(conversation.tags);
             setSourceProvider(conversation.sourceProvider ?? "");
             setSourceModel(conversation.sourceModel ?? "");
             setVisibility(conversation.visibility);
@@ -154,10 +161,46 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
     );
   }
 
+  async function readImport(file: File) {
+    setImportError(null);
+    setImportStatus(null);
+    setPendingImport(null);
+    if (file.size > maxTranscriptBytes) {
+      setImportError("Choose a JSON file no larger than 8 MiB.");
+      return;
+    }
+    setIsReadingImport(true);
+    try {
+      setPendingImport(parseTranscriptImport(await file.text()));
+    } catch (requestError) {
+      setImportError(getErrorMessage(requestError));
+    } finally {
+      setIsReadingImport(false);
+    }
+  }
+
+  function loadImport(transcript: ImportedTranscript) {
+    setTitle(transcript.title);
+    setDescription(transcript.description);
+    setCategory(transcript.category);
+    setTagsText(transcript.tags.join(", "));
+    setOriginalTags(transcript.tags);
+    setSourceProvider(transcript.sourceProvider);
+    setSourceModel(transcript.sourceModel);
+    setVisibility("private");
+    const firstId = nextId.current;
+    setMessages(transcript.messages.map((message, index) => ({ ...message, id: firstId + index })));
+    nextId.current += transcript.messages.length;
+    setError(null);
+    setPendingImport(null);
+    setImportStatus("Transcript loaded. Review the messages before creating your draft.");
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isReadingImport || pendingImport) return;
     setError(null);
-    const tags = tagsText
+    const tags = originalTags ?? tagsText
       .split(",")
       .map((tag) => tag.trim())
       .filter(Boolean);
@@ -250,7 +293,7 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
       actions={
         <button
           className="button button-primary"
-          disabled={isSaving}
+          disabled={isSaving || isReadingImport || Boolean(pendingImport)}
           form="conversation-form"
           type="submit"
         >
@@ -276,6 +319,36 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
         onSubmit={handleSubmit}
       >
         <section className="transcript-work">
+          {!isEditing && (
+            <div className="transcript-import">
+              <label className="form-field">
+                <span>Import transcript JSON</span>
+                <input
+                  accept=".json,application/json"
+                  disabled={isReadingImport || isSaving}
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    if (file) void readImport(file);
+                    event.currentTarget.value = "";
+                  }}
+                  type="file"
+                />
+              </label>
+              {isReadingImport && <p role="status">Reading transcript…</p>}
+              {importError && <p className="form-error" role="alert">{importError}</p>}
+              {importStatus && <p role="status">{importStatus}</p>}
+              {pendingImport && (
+                <div className="import-preview">
+                  <p><strong>{pendingImport.title}</strong> · {pendingImport.messages.length} messages</p>
+                  <p>Loading the file replaces the current editor fields.</p>
+                  <div className="reading-actions">
+                    <button className="button button-outline" type="button" onClick={() => loadImport(pendingImport)}>Load into editor</button>
+                    <button className="button button-outline" type="button" onClick={() => setPendingImport(null)}>Discard import</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           <label className="form-field title-field">
             <span>Conversation title</span>
             <input
@@ -433,7 +506,10 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
             <span>Tags <span className="optional">(optional)</span></span>
             <input
               maxLength={500}
-              onChange={(event) => setTagsText(event.target.value)}
+              onChange={(event) => {
+                setOriginalTags(null);
+                setTagsText(event.target.value);
+              }}
               placeholder="Comma-separated tags"
               value={tagsText}
             />

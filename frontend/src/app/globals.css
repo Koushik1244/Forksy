@@ -1179,6 +1179,27 @@ textarea:focus-visible {
   border-top: 2px solid var(--catalogue-green);
 }
 
+.transcript-import {
+  display: grid;
+  gap: 0.625rem;
+  margin-bottom: 1.25rem;
+  padding: 0.875rem;
+  border: 1px solid var(--catalogue-line);
+}
+
+.transcript-import input[type="file"] {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.375rem;
+}
+
+.import-preview {
+  display: grid;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
 .section-heading {
   display: flex;
   align-items: center;

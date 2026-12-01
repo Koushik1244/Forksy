@@ -105,7 +105,9 @@ unpublished fork sources.
 
 ## Phase 6 — AI-provider integrations
 
-**Status: Planned**
+**Status: Normalized JSON import implemented. Live-provider work is open.**
+
+Authors can load a Forksy-format JSON file into the conversation editor, review the ordered transcript and source details, and create a private draft without provider credentials.
 
 - Define a provider boundary that maps provider-specific data into Forksy's conversation model.
 - Select an initial provider or import format based on product needs; any provider API must have a usable free tier, and its limits and terms must be checked before adoption.

@@ -118,6 +118,64 @@ async function checkAccessibility(page: Page, path: string) {
   expect.soft(overflow, path + " has horizontal overflow").toBe(false);
 }
 
+test("imports and previews an ordered transcript before saving a private draft", async ({ page }) => {
+  await createDraft(page.request);
+  await page.goto("/conversations/new");
+  const title = page.getByRole("textbox", { name: "Conversation title" });
+  await title.fill("My unsaved title");
+  const file = page.getByLabel("Import transcript JSON");
+  await file.setInputFiles({
+    name: "invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"title":"Invalid transcript","messages":[]}'),
+  });
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("between 1 and 1,000 messages");
+  await expect(title).toHaveValue("My unsaved title");
+
+  await page.getByLabel("Visibility").selectOption("public");
+  await file.setInputFiles({
+    name: "transcript.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      title: "Imported workshop transcript",
+      description: "A checked import",
+      sourceProvider: "Fixture provider",
+      sourceModel: "Fixture model",
+      category: "Research",
+      tags: ["q,a", "review"],
+      visibility: "public",
+      messages: [
+        { role: "user", content: "An ordered question", contentFormat: "text/plain", authoredAt: "2026-11-29T18:04:56.789123+05:30" },
+        { role: "assistant", content: "**An ordered answer**" },
+      ],
+    })),
+  });
+  await expect(page.getByText("Imported workshop transcript", { exact: true })).toBeVisible();
+  await expect(title).toHaveValue("My unsaved title");
+  await page.getByRole("button", { name: "Load into editor" }).click();
+  await expect(title).toHaveValue("Imported workshop transcript");
+  const messages = page.getByRole("textbox", { name: /^Message \d+ content$/ });
+  await expect(messages.nth(0)).toHaveValue("An ordered question");
+  await expect(messages.nth(1)).toHaveValue("**An ordered answer**");
+  await expect(page.getByLabel("Visibility")).toHaveValue("private");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(page.getByRole("heading", { name: "Imported workshop transcript" })).toBeVisible();
+
+  const savedResponse = await page.request.get(apiBaseUrl + "/api/v1" + new URL(page.url()).pathname);
+  await expect(savedResponse).toBeOK();
+  const saved = (await savedResponse.json()) as Conversation;
+  expect(saved.status).toBe("draft");
+  expect(saved.visibility).toBe("private");
+  expect(saved.sourceProvider).toBe("Fixture provider");
+  expect(saved.sourceModel).toBe("Fixture model");
+  expect(saved.category).toBe("research");
+  expect(saved.tags).toEqual(["q,a", "review"]);
+  expect(saved.messages.map(({ role, contentFormat, authoredAt }) => ({ role, contentFormat, authoredAt }))).toEqual([
+    { role: "user", contentFormat: "text/plain", authoredAt: "2026-11-29T12:34:56.789123Z" },
+    { role: "assistant", contentFormat: "text/markdown", authoredAt: null },
+  ]);
+});
+
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test("primary pages pass accessibility checks at " + viewport.width + "px", async ({ page }) => {
     test.slow();
