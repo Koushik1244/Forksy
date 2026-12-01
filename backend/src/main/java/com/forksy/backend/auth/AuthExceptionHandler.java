@@ -2,6 +2,7 @@ package com.forksy.backend.auth;
 
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,16 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 class AuthExceptionHandler {
+	@ExceptionHandler(AuthRateLimiter.RateLimitExceeded.class)
+	ResponseEntity<ProblemDetail> rateLimitExceeded(AuthRateLimiter.RateLimitExceeded exception) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+				HttpStatus.TOO_MANY_REQUESTS, "There have been too many attempts. Wait a few minutes and try again.");
+		problem.setTitle("Too many requests");
+		return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+				.header(HttpHeaders.RETRY_AFTER, Long.toString(exception.retryAfterSeconds()))
+				.body(problem);
+	}
+
 
 	@ExceptionHandler(EmailAlreadyRegisteredException.class)
 	ResponseEntity<ProblemDetail> emailAlreadyRegistered() {

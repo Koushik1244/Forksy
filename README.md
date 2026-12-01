@@ -103,7 +103,7 @@ Signed-in authors can reopen their drafts, publications, and forks from `/conver
 
 An owner can unpublish a conversation from its record page. It returns to an editable draft, disappears from Explore, and stays available to the owner. Existing forks retain their own copies.
 
-This is an early account foundation, not a production-ready identity system. Email verification, password reset, rate limiting, and production HTTPS/cookie configuration remain future work.
+Login and registration are rate limited per client address and normalized email over 15-minute windows. A limited request returns HTTP 429 and a Retry-After header. Deploy behind a trusted proxy before enabling forwarded headers. Email verification, password reset, and production HTTPS/cookie configuration remain future work.
 
 ## Checks
 

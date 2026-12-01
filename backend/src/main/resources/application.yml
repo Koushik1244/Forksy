@@ -11,6 +11,7 @@ spring:
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
+  forward-headers-strategy: ${FORKSY_FORWARD_HEADERS_STRATEGY:none}
 
 forksy:
   frontend-origin: ${FORKSY_FRONTEND_ORIGIN:http://localhost:3000}

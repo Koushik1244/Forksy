@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 class AuthController {
 
 	private final AccountService accountService;
+	private final AuthRateLimiter rateLimiter;
 	private final AuthenticationManager authenticationManager;
 	private final SecurityContextRepository securityContextRepository;
 	private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
@@ -33,11 +34,13 @@ class AuthController {
 
 	AuthController(
 			AccountService accountService,
+			AuthRateLimiter rateLimiter,
 			AuthenticationManager authenticationManager,
 			SecurityContextRepository securityContextRepository,
 			SessionAuthenticationStrategy sessionAuthenticationStrategy,
 			LogoutHandler logoutHandler) {
 		this.accountService = accountService;
+		this.rateLimiter = rateLimiter;
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
 		this.sessionAuthenticationStrategy = sessionAuthenticationStrategy;
@@ -50,7 +53,10 @@ class AuthController {
 	}
 
 	@PostMapping("/register")
-	ResponseEntity<AccountResponse> register(@Valid @RequestBody RegisterRequest request) {
+	ResponseEntity<AccountResponse> register(
+			@Valid @RequestBody RegisterRequest request,
+			HttpServletRequest httpRequest) {
+		rateLimiter.check(AuthRateLimiter.Operation.REGISTER, httpRequest.getRemoteAddr(), request.email());
 		return ResponseEntity.status(HttpStatus.CREATED).body(accountService.register(request));
 	}
 
@@ -59,6 +65,7 @@ class AuthController {
 			@Valid @RequestBody LoginRequest request,
 			HttpServletRequest httpRequest,
 			HttpServletResponse httpResponse) {
+		rateLimiter.check(AuthRateLimiter.Operation.LOGIN, httpRequest.getRemoteAddr(), request.email());
 		Authentication authentication = authenticationManager.authenticate(
 				UsernamePasswordAuthenticationToken.unauthenticated(request.email(), request.password()));
 		sessionAuthenticationStrategy.onAuthentication(authentication, httpRequest, httpResponse);

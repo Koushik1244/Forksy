@@ -2,6 +2,7 @@ package com.forksy.backend;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -124,6 +125,56 @@ class AuthIntegrationTests {
 
 		mockMvc.perform(get("/api/v1/auth/me"))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void loginLimitsRepeatedAttemptsForTheSameNormalizedEmail() throws Exception {
+		String email = "limit-" + UUID.randomUUID() + "@example.test";
+		CsrfCookie csrf = csrfCookie();
+		for (int attempt = 0; attempt < 10; attempt++) {
+			mockMvc.perform(post("/api/v1/auth/login")
+							.cookie(csrf.cookie()).header(csrf.headerName(), csrf.token())
+							.contentType(MediaType.APPLICATION_JSON)
+							.content("""
+									{"email":"%s","password":"invalid-login-password"}
+									""".formatted(email)))
+					.andExpect(status().isUnauthorized());
+		}
+
+		mockMvc.perform(post("/api/v1/auth/login")
+						.with(request -> {
+							request.setRemoteAddr("192.0.2.10");
+							return request;
+						})
+						.cookie(csrf.cookie()).header(csrf.headerName(), csrf.token())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"email":"%s","password":"invalid-login-password"}
+								""".formatted(email.toUpperCase())))
+				.andExpect(status().isTooManyRequests())
+				.andExpect(header().exists("Retry-After"));
+	}
+
+	@Test
+	void registrationRejectsRequestsAfterTheClientLimit() throws Exception {
+		String address = "192.0.2.42";
+		jdbcTemplate.update("""
+				INSERT INTO auth_request_limits (scope, identifier_hash, attempts, expires_at)
+				VALUES ('register:client', sha256(convert_to(?, 'UTF8')), 20, CURRENT_TIMESTAMP + INTERVAL '15 minutes')
+				""", address);
+		CsrfCookie csrf = csrfCookie();
+		mockMvc.perform(post("/api/v1/auth/register")
+						.with(request -> {
+							request.setRemoteAddr(address);
+							return request;
+						})
+						.cookie(csrf.cookie()).header(csrf.headerName(), csrf.token())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"email":"limited@example.test","displayName":"Limited","password":"long-enough-password"}
+								"""))
+				.andExpect(status().isTooManyRequests())
+				.andExpect(header().exists("Retry-After"));
 	}
 
 	@Test
