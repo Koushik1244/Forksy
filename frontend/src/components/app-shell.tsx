@@ -29,8 +29,9 @@ export function AppShell({
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <aside className="app-sidebar">
-        <Link className="brand" href="/" aria-label="Forksy home">
+        <Link className="brand" href="/">
           <span className="brand-mark" aria-hidden="true">
             F
           </span>
@@ -70,7 +71,7 @@ export function AppShell({
       </aside>
       <div className="app-content">
         {hasSignedOut ? (
-          <main className="page-content">
+          <main className="page-content" id="main-content" tabIndex={-1}>
             <p className="status-message" role="status">Signed out. Returning home…</p>
           </main>
         ) : (
@@ -79,7 +80,7 @@ export function AppShell({
               <p className="breadcrumb">{breadcrumb}</p>
               <div className="header-actions">{actions}</div>
             </header>
-            <main className="page-content">{children}</main>
+            <main className="page-content" id="main-content" tabIndex={-1}>{children}</main>
           </>
         )}
       </div>

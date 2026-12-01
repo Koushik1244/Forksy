@@ -1,5 +1,19 @@
 # Forksy end-to-end functional audit
 
+## December 1, 2026 follow-up
+
+The Playwright suite checks the main pages with axe at 390px and 1440px, verifies that neither viewport overflows horizontally, and tests the keyboard shortcut from the first focusable link to the main content. All eight browser tests passed against a production frontend build and a disposable PostgreSQL database.
+
+The table records a local Chromium baseline at 390px. Each value is the median of three fresh browser contexts on loopback without throttling. A route was ready when its primary content became visible. Transfer size counts browser-reported bytes up to that point.
+
+| Route | Ready content | Transfer |
+|---|---:|---:|
+| Home | 93 ms | 206 KiB |
+| Explore | 172 ms | 251 KiB |
+| Public transcript | 173 ms | 294 KiB |
+| Draft editor | 153 ms | 237 KiB |
+| My conversations | 169 ms | 239 KiB |
+
 ## Scope and evidence
 
 The running local applications, PostgreSQL, frontend routes, API behavior, migrations, and automated tests were checked. Live tests used temporary accounts and conversations; those records were removed after verification.

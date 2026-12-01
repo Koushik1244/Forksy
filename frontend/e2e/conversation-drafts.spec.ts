@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 import type { Conversation } from "../src/lib/api";
 
@@ -105,4 +106,41 @@ test("unpublishing removes a conversation from Explore and reader access", async
   } finally {
     await visitor.close();
   }
+});
+
+async function checkAccessibility(page: Page, path: string) {
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect.soft(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })), path).toEqual([]);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect.soft(overflow, path + " has horizontal overflow").toBe(false);
+}
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  test("primary pages pass accessibility checks at " + viewport.width + "px", async ({ page }) => {
+    test.slow();
+    await page.setViewportSize(viewport);
+
+    for (const path of ["/", "/login", "/register", "/explore"]) {
+      await page.goto(path);
+      await checkAccessibility(page, path);
+    }
+
+    const draft = await createDraft(page.request);
+    for (const path of ["/conversations/mine", "/conversations/new", "/conversations/" + draft.id, "/conversations/" + draft.id + "/edit"]) {
+      await page.goto(path);
+      if (path === "/conversations/mine") await expect(page.getByRole("link", { name: draft.title })).toBeVisible();
+      await checkAccessibility(page, path);
+    }
+  });
+}
+
+test("keyboard users can jump from navigation to page content", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
 });
