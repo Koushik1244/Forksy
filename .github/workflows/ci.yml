@@ -34,8 +34,22 @@ jobs:
         run: ./mvnw test
 
   frontend:
-    name: Frontend checks
+    name: Frontend checks and browser tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: forksy_browser_ci
+          POSTGRES_USER: forksy_browser_ci
+          POSTGRES_PASSWORD: browser-ci-fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U forksy_browser_ci -d forksy_browser_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -58,3 +72,46 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Package backend for browser tests
+        working-directory: backend
+        run: ./mvnw -DskipTests package
+
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests against the built app
+        working-directory: frontend
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/forksy_browser_ci
+          DB_USERNAME: forksy_browser_ci
+          DB_PASSWORD: browser-ci-fixture
+        run: |
+          java -jar ../backend/target/backend-0.0.1-SNAPSHOT.jar > "$RUNNER_TEMP/forksy-backend.log" 2>&1 &
+          backend_pid=$!
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 > "$RUNNER_TEMP/forksy-frontend.log" 2>&1 &
+          frontend_pid=$!
+          trap 'kill "$backend_pid" "$frontend_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-connrefused --max-time 2 http://localhost:8080/actuator/health
+          curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-connrefused --max-time 2 --output /dev/null http://localhost:3000/
+          npm run test:e2e
+
+      - name: Upload browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-diagnostics
+          path: |
+            frontend/test-results/
+            ${{ runner.temp }}/forksy-backend.log
+            ${{ runner.temp }}/forksy-frontend.log
+          if-no-files-found: ignore

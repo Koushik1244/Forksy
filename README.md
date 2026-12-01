@@ -130,7 +130,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The tests default to `http://localhost:3000` for the frontend and `http://localhost:8080` for the backend. Use `FORKSY_E2E_ORIGIN` and `NEXT_PUBLIC_API_BASE_URL` for alternate URLs.
+The tests default to `http://localhost:3000` for the frontend and `http://localhost:8080` for the backend. Use `FORKSY_E2E_ORIGIN` and `NEXT_PUBLIC_API_BASE_URL` for alternate URLs. GitHub Actions runs the suite against a production build and an isolated PostgreSQL service.
 
 ## Roadmap
 
