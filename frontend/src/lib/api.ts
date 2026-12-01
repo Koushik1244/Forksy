@@ -77,6 +77,19 @@ export interface ConversationDiscovery {
   };
 }
 
+export type OwnedConversation = Pick<
+  Conversation,
+  "id" | "title" | "status" | "visibility" | "updatedAt" | "parentConversationId"
+>;
+
+export interface OwnedConversationPage {
+  items: OwnedConversation[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }

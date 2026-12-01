@@ -523,6 +523,43 @@ class ConversationAccessIntegrationTests {
 				.andExpect(status().isBadRequest());
 	}
 
+	@Test
+	void ownedListingIncludesDraftsPublicationsAndForksButExcludesOtherAccounts() throws Exception {
+		MockHttpSession owner = authenticatedSession("listing-owner@example.test", "Listing Owner");
+		MockHttpSession other = authenticatedSession("listing-other@example.test", "Other Owner");
+		CsrfCookie ownerCsrf = csrfCookie(owner);
+		CsrfCookie otherCsrf = csrfCookie(other);
+		UUID draftId = createConversation(owner, ownerCsrf, "Owner draft", null, null, List.of(), "private");
+		UUID publicId = createConversation(owner, ownerCsrf, "Owner public", null, null, List.of(), "public");
+		publishConversation(owner, ownerCsrf, publicId);
+		UUID forkId = forkConversation(owner, ownerCsrf, publicId, false);
+		UUID otherId = createConversation(other, otherCsrf, "Other public", null, null, List.of(), "public");
+		publishConversation(other, otherCsrf, otherId);
+
+		String path = "/api/v1/conversations/mine";
+		mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
+		mockMvc.perform(get(path).session(owner).param("size", "0"))
+				.andExpect(status().isBadRequest());
+		mockMvc.perform(get(path).session(owner).param("size", "2"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(3))
+				.andExpect(jsonPath("$.totalPages").value(2))
+				.andExpect(jsonPath("$.items[0].id").value(forkId.toString()))
+				.andExpect(jsonPath("$.items[0].parentConversationId").value(publicId.toString()))
+				.andExpect(jsonPath("$.items[0].messages").doesNotExist())
+				.andExpect(jsonPath("$.items[1].id").value(publicId.toString()))
+				.andExpect(jsonPath("$.items[1].status").value("published"));
+		mockMvc.perform(get(path).session(owner).param("size", "2").param("page", "1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.items.length()").value(1))
+				.andExpect(jsonPath("$.items[0].id").value(draftId.toString()))
+				.andExpect(jsonPath("$.items[0].status").value("draft"));
+		mockMvc.perform(get(path).session(other))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.items[0].id").value(otherId.toString()));
+	}
+
 	private UUID createConversation(
 			MockHttpSession session,
 			CsrfCookie csrf,

@@ -242,6 +242,29 @@ class ConversationRepository {
 		return new ConversationDiscoveryResponse(items, page, size, totalElements, totalPages, facets);
 	}
 
+	OwnedConversationPage listOwnedConversations(UUID ownerId, int page, int size) {
+		long totalElements = jdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM conversations WHERE owner_id = ?", Long.class, ownerId);
+		long totalPages = totalElements == 0 ? 0 : 1 + (totalElements - 1) / size;
+		List<OwnedConversationPage.Item> items = jdbcTemplate.query(
+				"""
+				SELECT id, title, status, visibility, updated_at, parent_conversation_id
+				FROM conversations
+				WHERE owner_id = ?
+				ORDER BY updated_at DESC, id DESC
+				LIMIT ? OFFSET ?
+				""",
+				(row, rowNumber) -> new OwnedConversationPage.Item(
+						row.getObject("id", UUID.class),
+						row.getString("title"),
+						row.getString("status"),
+						row.getString("visibility"),
+						row.getObject("updated_at", OffsetDateTime.class),
+						row.getObject("parent_conversation_id", UUID.class)),
+				ownerId, size, (long) page * size);
+		return new OwnedConversationPage(items, page, size, totalElements, totalPages);
+	}
+
 	private QueryCriteria publicConversationCriteria(String query, String category, List<String> tags) {
 		StringBuilder whereClause = new StringBuilder(
 				"WHERE c.status = 'published' AND c.visibility = 'public'");

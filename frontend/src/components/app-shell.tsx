@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 
 import { AccountNav } from "@/components/account-nav";
 
-type AppSection = "home" | "explore" | "new" | "account";
+type AppSection = "home" | "explore" | "mine" | "new" | "account";
 
 interface AppShellProps {
   active?: AppSection;
@@ -42,7 +42,7 @@ export function AppShell({
             className={active === "home" ? "nav-link is-active" : "nav-link"}
             href="/"
           >
-            Conversations
+            Home
           </Link>
           <Link
             aria-current={active === "explore" ? "page" : undefined}
@@ -50,6 +50,13 @@ export function AppShell({
             href="/explore"
           >
             Explore
+          </Link>
+          <Link
+            aria-current={active === "mine" ? "page" : undefined}
+            className={active === "mine" ? "nav-link is-active" : "nav-link"}
+            href="/conversations/mine"
+          >
+            My conversations
           </Link>
           <Link
             aria-current={active === "new" ? "page" : undefined}

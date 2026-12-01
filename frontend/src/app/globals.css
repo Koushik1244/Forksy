@@ -353,6 +353,51 @@ textarea:focus-visible {
   padding: clamp(26px, 3.2vw, 44px);
 }
 
+.owned-conversations {
+  max-width: 64rem;
+}
+
+.owned-records {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--catalogue-line);
+}
+
+.owned-record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--catalogue-line);
+}
+
+.owned-record-main {
+  min-width: 0;
+}
+
+.owned-record-main > a {
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+
+.owned-record-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  text-transform: capitalize;
+}
+
+.owned-record-status,
+.owned-record-date {
+  color: var(--catalogue-muted);
+  font-size: 0.8125rem;
+}
+
 .explore-page {
   max-width: 1320px;
   margin: 0 auto;
@@ -1576,6 +1621,10 @@ textarea:focus-visible {
 }
 
 @media (max-width: 620px) {
+  .owned-record {
+    flex-direction: column;
+  }
+
   .app-sidebar {
     padding: 14px 16px;
   }

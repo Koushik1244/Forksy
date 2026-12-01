@@ -40,14 +40,21 @@ class ConversationController {
 					List<String> tags,
 			@RequestParam(defaultValue = "newest") String sort) {
 		if (!isValidDiscoveryRequest(page, size, q, category, tags, sort)) {
-			ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-					HttpStatus.BAD_REQUEST,
-					"One or more conversation listing parameters are invalid.");
-			problem.setTitle("Invalid conversation request");
-			return ResponseEntity.badRequest().body(problem);
+			return invalidListingRequest();
 		}
 		return ResponseEntity.ok(
 				conversationService.listPublicConversations(page, size, q, category, tags, sort));
+	}
+
+	@GetMapping("/mine")
+	ResponseEntity<?> listOwnedConversations(
+			@AuthenticationPrincipal AccountPrincipal principal,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "20") int size) {
+		if (!isValidPageRequest(page, size)) {
+			return invalidListingRequest();
+		}
+		return ResponseEntity.ok(conversationService.listOwnedConversations(principal.id(), page, size));
 	}
 
 	@PostMapping
@@ -101,9 +108,7 @@ class ConversationController {
 			String category,
 			List<String> tags,
 			String sort) {
-		if (page < 0
-				|| size < 1
-				|| size > 100
+		if (!isValidPageRequest(page, size)
 				|| query != null && query.length() > 200
 				|| category != null && category.length() > 80
 				|| tags != null && tags.size() > 10
@@ -112,5 +117,16 @@ class ConversationController {
 		}
 		return tags == null || tags.stream().allMatch(tag ->
 				tag != null && !tag.isBlank() && tag.length() <= 40);
+	}
+
+	private static boolean isValidPageRequest(int page, int size) {
+		return page >= 0 && size >= 1 && size <= 100;
+	}
+
+	private static ResponseEntity<ProblemDetail> invalidListingRequest() {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+				HttpStatus.BAD_REQUEST, "One or more conversation listing parameters are invalid.");
+		problem.setTitle("Invalid conversation request");
+		return ResponseEntity.badRequest().body(problem);
 	}
 }

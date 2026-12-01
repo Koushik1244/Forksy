@@ -27,6 +27,11 @@ class ConversationService {
 		return conversationRepository.listPublicConversations(page, size, query, category, tags, sort);
 	}
 
+	@Transactional(readOnly = true)
+	OwnedConversationPage listOwnedConversations(UUID ownerId, int page, int size) {
+		return conversationRepository.listOwnedConversations(ownerId, page, size);
+	}
+
 	@Transactional
 	ConversationResponse createDraft(UUID ownerId, CreateConversationRequest request) {
 		UUID conversationId = conversationRepository.createDraft(ownerId, request);

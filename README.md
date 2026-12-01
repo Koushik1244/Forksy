@@ -4,7 +4,7 @@
 
 Forksy is a platform for publishing, discovering, reading, and forking AI conversations — like GitHub for conversations with AI.
 
-> **Project status:** Phases 0–5 are complete. PostgreSQL 18 starts from Compose, Flyway V1–V3 initialize a fresh database, and the backend health endpoint reports `UP`. Users can register, publish and fork conversations, and discover public records through database-paginated search and filters. AI-provider integrations remain future work and must use a usable free tier.
+> **Project status:** Phases 0–5 are complete. PostgreSQL 18 starts from Compose, Flyway initializes a fresh database, and the backend health endpoint reports `UP`. Users can register, publish and fork conversations, and discover public records through database-paginated search and filters. AI-provider integrations remain future work and must use a usable free tier.
 
 ## Technology
 
@@ -98,6 +98,8 @@ Account endpoints are under `/api/v1/auth`: register with an email and password,
 Cookie-authenticated state-changing requests require a CSRF token. Fetch `GET /api/v1/auth/csrf`, preserve its `XSRF-TOKEN` cookie, and send the returned token in the `X-XSRF-TOKEN` header. The browser frontend sends requests with credentials enabled. Authenticated users can create conversations at `/conversations/new`; owners can edit drafts at `/conversations/{id}/edit` and publish them from the record page. A signed-in reader can fork a published public or unlisted conversation; forks are independent drafts with ordered message copies and a parent link. Transcript messages retain their order, Markdown renders without raw HTML, and provider, model, author, visibility, and available timestamps are shown. Public and unlisted published conversations are readable without an account; drafts, archived conversations, and private conversations are owner-only, and inaccessible conversations return 404.
 
 The public Explore page is available at `/explore`. `GET /api/v1/conversations` returns lightweight cards only for published public conversations, with zero-based `page`, `size` (default 20, maximum 100), case-insensitive title/description search (`q`), category filtering, repeated `tag` filters (all selected tags must match), and `sort=newest|most_forked`. Facets are derived only from public records; popular sorting counts published public forks. Cards do not include transcript bodies.
+
+Signed-in authors can reopen their drafts, publications, and forks from `/conversations/mine`. The corresponding `GET /api/v1/conversations/mine` endpoint pages through the current account's records, newest update first, without loading transcripts.
 
 This is an early account foundation, not a production-ready identity system. Email verification, password reset, rate limiting, and production HTTPS/cookie configuration remain future work.
 

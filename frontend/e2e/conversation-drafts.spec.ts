@@ -70,3 +70,12 @@ test("editing draft metadata preserves the complete message timestamp", async ({
   const updated = (await response.json()) as Conversation;
   expect(updated.messages[0].authoredAt).toBe(originalTimestamp);
 });
+
+test("authors can reopen a saved draft from My conversations", async ({ page }) => {
+  const draft = await createDraft(page.request);
+  await page.goto("/");
+  await page.getByRole("link", { name: "My conversations" }).click();
+  await expect(page.getByRole("heading", { name: "My conversations" })).toBeVisible();
+  await page.getByRole("link", { name: draft.title }).click();
+  await expect(page.getByText(draftMessage)).toBeVisible();
+});
