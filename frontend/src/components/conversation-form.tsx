@@ -17,7 +17,8 @@ interface MessageDraft {
   role: MessageRole;
   content: string;
   contentFormat: ContentFormat;
-  authoredAt: string;
+  authoredAt: string | null;
+  editedAuthoredAt?: string;
 }
 
 interface ConversationFormProps {
@@ -56,7 +57,7 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
       role: "user",
       content: "",
       contentFormat: "text/markdown",
-      authoredAt: "",
+      authoredAt: null,
     },
   ]);
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +98,7 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
                 role: message.role,
                 content: message.content,
                 contentFormat: message.contentFormat,
-                authoredAt: toLocalDateTime(message.authoredAt),
+                authoredAt: message.authoredAt,
               })),
             );
             nextId.current = conversation.messages.length + 1;
@@ -142,7 +143,7 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
         role: "assistant",
         content: "",
         contentFormat: "text/markdown",
-        authoredAt: "",
+        authoredAt: null,
       },
     ]);
   }
@@ -175,14 +176,21 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
         visibility,
         sourceProvider: sourceProvider.trim() || null,
         sourceModel: sourceModel.trim() || null,
-        messages: messages.map((message) => ({
-          role: message.role,
-          content: message.content,
-          contentFormat: message.contentFormat,
-          authoredAt: message.authoredAt
-            ? new Date(message.authoredAt).toISOString()
-            : null,
-        })),
+        messages: messages.map((message) => {
+          let authoredAt = message.authoredAt;
+          if (message.editedAuthoredAt !== undefined) {
+            authoredAt = message.editedAuthoredAt
+              ? new Date(message.editedAuthoredAt).toISOString()
+              : null;
+          }
+
+          return {
+            role: message.role,
+            content: message.content,
+            contentFormat: message.contentFormat,
+            authoredAt,
+          };
+        }),
       };
       const requestPath = conversationId
         ? `/api/v1/conversations/${encodeURIComponent(conversationId)}`
@@ -360,11 +368,11 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
                           aria-label={`Message ${index + 1} source time (optional)`}
                           onChange={(event) =>
                             updateMessage(message.id, {
-                              authoredAt: event.target.value,
+                              editedAuthoredAt: event.target.value,
                             })
                           }
                           type="datetime-local"
-                          value={message.authoredAt}
+                          value={message.editedAuthoredAt ?? toLocalDateTime(message.authoredAt)}
                         />
                       </label>
                       <button
