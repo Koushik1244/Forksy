@@ -100,9 +100,13 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	CsrfTokenRepository csrfTokenRepository() {
+	CsrfTokenRepository csrfTokenRepository(@Value("${FORKSY_SECURE_COOKIES:false}") boolean secureCookies) {
 		CookieCsrfTokenRepository repository = new CookieCsrfTokenRepository();
 		repository.setCookiePath("/");
+		repository.setCookieCustomizer(cookie -> {
+			cookie.sameSite("Lax");
+			if (secureCookies) cookie.secure(true);
+		});
 		return repository;
 	}
 

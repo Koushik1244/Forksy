@@ -1,0 +1,80 @@
+name: forksy-staging
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: forksy_staging
+      POSTGRES_USER: forksy_staging
+      POSTGRES_PASSWORD_FILE: /run/secrets/DB_PASSWORD
+    secrets:
+      - source: db_password
+        target: DB_PASSWORD
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "forksy_staging", "-d", "forksy_staging"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    image: forksy-backend:${FORKSY_STAGING_TAG:-local}
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/forksy_staging
+      DB_USERNAME: forksy_staging
+      SERVER_ADDRESS: 0.0.0.0
+      FORKSY_FRONTEND_ORIGIN: https://localhost:${FORKSY_STAGING_PORT:-8443}
+      FORKSY_FORWARD_HEADERS_STRATEGY: native
+      FORKSY_SECURE_COOKIES: "true"
+      FORKSY_ACCOUNT_EMAILS_ENABLED: "true"
+      FORKSY_SMTP_HOST: mail
+      FORKSY_SMTP_PORT: 1025
+      FORKSY_MAIL_HEALTH_ENABLED: "true"
+    secrets:
+      - source: db_password
+        target: DB_PASSWORD
+    networks: [web, data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mail:
+        condition: service_started
+
+  frontend:
+    image: forksy-frontend:${FORKSY_STAGING_TAG:-local}
+    build: ./frontend
+    networks: [web]
+
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - "127.0.0.1:${FORKSY_STAGING_PORT:-8443}:443"
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks: [web]
+    depends_on:
+      - backend
+      - frontend
+
+  mail:
+    image: axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    ports:
+      - "127.0.0.1:${FORKSY_STAGING_MAIL_PORT:-8025}:8025"
+    networks: [web]
+
+networks:
+  web:
+  data:
+    internal: true
+
+secrets:
+  db_password:
+    file: ${FORKSY_STAGING_DB_PASSWORD_FILE:-./.secrets/staging-db-password}
+
+volumes:
+  postgres-data:
+  caddy-data:

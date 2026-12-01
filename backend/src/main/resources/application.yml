@@ -2,7 +2,7 @@ spring:
   application:
     name: forksy-backend
   config:
-    import: optional:file:../.env[.properties]
+    import: optional:file:../.env[.properties],optional:configtree:/run/secrets/
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/forksy}
     username: ${DB_USERNAME:forksy}
@@ -24,6 +24,12 @@ server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: ${FORKSY_FORWARD_HEADERS_STRATEGY:none}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${FORKSY_SECURE_COOKIES:false}
 
 forksy:
   frontend-origin: ${FORKSY_FRONTEND_ORIGIN:http://localhost:3000}

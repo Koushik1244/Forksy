@@ -89,6 +89,8 @@ The frontend and backend are separate applications. The backend keeps account/se
 
 The local database port and backend listener are bound to loopback by default. For a containerized or remote deployment, set `SERVER_ADDRESS` to the required interface and explicitly configure network access; do not expose PostgreSQL publicly.
 
+For a production-style build with local HTTPS, email verification, and a private database, see [Local staging](./ops/STAGING.md).
+
 ## Health check and account security
 
 The backend exposes Spring Boot Actuator health at `http://localhost:8080/actuator/health`. The response includes database connectivity: expect HTTP 200 with `"status":"UP"` when PostgreSQL is available; otherwise the health status will be down.
