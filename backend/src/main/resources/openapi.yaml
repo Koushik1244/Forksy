@@ -540,6 +540,103 @@ paths:
           $ref: "#/components/responses/Conflict"
         "500":
           $ref: "#/components/responses/InternalError"
+  /api/v1/conversations/{conversationId}/reports:
+    post:
+      operationId: reportConversation
+      summary: Report a published public or unlisted conversation
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  enum: [privacy, spam, harassment, other]
+                notes:
+                  type: [string, "null"]
+                  maxLength: 1000
+      responses:
+        "204":
+          description: Report recorded. Repeating an open report from the same account has no additional effect.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/moderation/reports:
+    get:
+      operationId: listModerationReports
+      summary: List open reports for a verified moderator
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: A page of open reports, oldest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModerationReportPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/moderation/reports/{reportId}/resolve:
+    post:
+      operationId: resolveModerationReport
+      summary: Dismiss a report or archive its conversation
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome:
+                  type: string
+                  enum: [dismiss, archive]
+      responses:
+        "204":
+          description: Decision applied
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
 components:
   securitySchemes:
     cookieAuth:
@@ -568,6 +665,34 @@ components:
                 format: email
                 maxLength: 254
   schemas:
+    ModerationReportPage:
+      type: object
+      required: [items, hasNext]
+      properties:
+        hasNext:
+          type: boolean
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, conversationId, title, reason, notes, createdAt]
+            properties:
+              id:
+                type: string
+                format: uuid
+              conversationId:
+                type: string
+                format: uuid
+              title:
+                type: string
+              reason:
+                type: string
+                enum: [privacy, spam, harassment, other]
+              notes:
+                type: [string, "null"]
+              createdAt:
+                type: string
+                format: date-time
     AccountEmailToken:
       type: string
       pattern: '^[A-Za-z0-9_-]{43}$'
@@ -608,7 +733,7 @@ components:
     Account:
       type: object
       additionalProperties: false
-      required: [id, email, displayName, createdAt]
+      required: [id, email, displayName, createdAt, moderator]
       properties:
         id:
           type: string
@@ -624,6 +749,9 @@ components:
         createdAt:
           type: string
           format: date-time
+        moderator:
+          type: boolean
+          description: Whether the authenticated account can review reports.
     CsrfToken:
       type: object
       additionalProperties: false

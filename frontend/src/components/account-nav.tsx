@@ -71,6 +71,7 @@ export function AccountNav({ onSignedOut }: AccountNavProps) {
         <span className="sidebar-label">Signed in as</span>
         <span className="account-name">{account.displayName}</span>
         <span className="account-email">{account.email}</span>
+        {account.moderator && <Link href="/moderation">Moderation</Link>}
         <button
           className="sidebar-action"
           disabled={isSigningOut}

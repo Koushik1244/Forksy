@@ -105,6 +105,8 @@ Signed-in authors can reopen their drafts, publications, and forks from `/conver
 
 An owner can unpublish a conversation from its record page. It returns to an editable draft, disappears from Explore, and stays available to the owner. Existing forks retain their own copies.
 
+Signed-in readers can report a published public or unlisted conversation. Verified moderators can review reports, dismiss them, or archive the conversation to remove it from public access. See [Local staging](./ops/STAGING.md#review-reports) for moderator access setup.
+
 Login, registration, and email requests are rate limited per client address and normalized email in 15-minute windows. A limited request returns HTTP 429 and a Retry-After header. Deploy behind a trusted proxy before enabling forwarded headers.
 
 Enable email verification and password recovery with `FORKSY_ACCOUNT_EMAILS_ENABLED=true` and set `FORKSY_SMTP_HOST`, `FORKSY_SMTP_PORT`, `FORKSY_MAIL_FROM`, and `FORKSY_FRONTEND_ORIGIN` for the deployment. For an authenticated SMTP relay, set `FORKSY_SMTP_AUTH=true`, `FORKSY_SMTP_USERNAME`, and `FORKSY_SMTP_PASSWORD`. Set `FORKSY_SMTP_STARTTLS=true` to require STARTTLS. Provide credentials through the deployment's secret manager. With email enabled, registration returns the same response for new and existing addresses and users verify their email before signing in. Password reset links expire after 30 minutes and changing a password invalidates existing sessions. Local development defaults to immediate registration with email disabled.

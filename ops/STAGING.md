@@ -32,6 +32,24 @@ node -e "fetch('https://localhost:8443/healthz').then(async response => { if (!r
 
 Expect the health status UP. The environment variable applies to Node processes launched from this PowerShell session. To check the browser, open https://localhost:8443 using a profile that trusts the local root. Register with a test address and open its verification message in the local inbox at http://localhost:8025. Mailpit captures verification and password reset links for testing.
 
+## Review reports
+
+Register and verify the staging account that should review reports. From the repository root, open PostgreSQL with:
+
+```powershell
+docker compose --env-file .env.staging.example -f compose.staging.yaml exec postgres psql -U forksy_staging -d forksy_staging
+```
+
+Set the moderator flag for the verified account. Replace the example address with that account's email.
+
+```sql
+UPDATE user_credentials
+SET is_moderator = TRUE
+WHERE email = 'moderator@example.test' AND email_verified_at IS NOT NULL;
+```
+
+Open **Moderation** in the account navigation. Moderators can dismiss a report or archive the conversation. Set the flag to FALSE to revoke access.
+
 ## Stop the stack
 
 ```powershell

@@ -39,7 +39,8 @@ class AccountRepository {
 	Optional<AccountResponse> findAccount(UUID id) {
 		List<AccountResponse> results = jdbcTemplate.query(
 				"""
-				SELECT u.id, c.email, u.display_name, u.created_at
+			SELECT u.id, c.email, u.display_name, u.created_at,
+			       c.is_moderator AND c.email_verified_at IS NOT NULL AS moderator
 				FROM users u
 				JOIN user_credentials c ON c.user_id = u.id
 				WHERE u.id = ?
@@ -74,7 +75,8 @@ class AccountRepository {
 				resultSet.getObject("id", UUID.class),
 				resultSet.getString("email"),
 				resultSet.getString("display_name"),
-				resultSet.getObject("created_at", OffsetDateTime.class));
+				resultSet.getObject("created_at", OffsetDateTime.class),
+				resultSet.getBoolean("moderator"));
 	}
 
 	private static AccountPrincipal mapPrincipal(ResultSet resultSet, int rowNumber) throws SQLException {

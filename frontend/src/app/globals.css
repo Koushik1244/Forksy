@@ -406,6 +406,43 @@ textarea:focus-visible {
   font-size: 0.8125rem;
 }
 
+.content-report {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--catalogue-line);
+}
+
+.content-report summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.content-report > p,
+.report-form {
+  margin-top: 0.75rem;
+}
+
+.report-form,
+.moderation-report {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.report-form > .form-field {
+  width: 100%;
+}
+
+.moderation-report {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--catalogue-line);
+  overflow-wrap: anywhere;
+}
+
+.report-notes {
+  white-space: pre-wrap;
+}
+
 .explore-page {
   max-width: 1320px;
   margin: 0 auto;

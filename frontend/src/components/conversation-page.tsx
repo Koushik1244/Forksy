@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { AppShell } from "@/components/app-shell";
+import { ReportConversation } from "@/components/report-conversation";
 import { ApiError, apiRequest, apiRequestWithCsrf, getErrorMessage } from "@/lib/api";
 import type { Account, Conversation } from "@/lib/api";
 
@@ -352,6 +353,7 @@ export function ConversationPage({ conversationId }: ConversationPageProps) {
                   <dd>{formatDate(conversation.createdAt)}</dd>
                 </div>
               </dl>
+              {account && canFork && <ReportConversation key={conversationId} conversationId={conversationId} />}
             </aside>
           </div>
         </article>

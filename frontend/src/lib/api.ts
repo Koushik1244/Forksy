@@ -16,6 +16,26 @@ export interface Account {
   email: string;
   displayName: string;
   createdAt: string;
+  moderator: boolean;
+}
+
+export const reportReasons = {
+  privacy: "Private information",
+  spam: "Spam",
+  harassment: "Harassment",
+  other: "Other",
+} as const;
+
+export interface ModerationReportPage {
+  items: {
+    id: string;
+    conversationId: string;
+    title: string;
+    reason: keyof typeof reportReasons;
+    notes: string | null;
+    createdAt: string;
+  }[];
+  hasNext: boolean;
 }
 
 export interface ConversationMessage {

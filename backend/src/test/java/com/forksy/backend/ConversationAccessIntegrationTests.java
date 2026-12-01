@@ -524,6 +524,66 @@ class ConversationAccessIntegrationTests {
 	}
 
 	@Test
+	void reportsArePrivateAndOnlyVerifiedModeratorsCanArchiveAReportedRecord() throws Exception {
+		MockHttpSession author = authenticatedSession("report-author@example.test", "Report Author");
+		MockHttpSession reporter = authenticatedSession("report-reader@example.test", "Report Reader");
+		MockHttpSession moderator = authenticatedSession("report-mod@example.test", "Moderator");
+		UUID moderatorId = ((AccountPrincipal) ((SecurityContextImpl) moderator.getAttribute(
+				HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY)).getAuthentication().getPrincipal()).id();
+		jdbcTemplate.update("""
+				INSERT INTO user_credentials (user_id, email, password_hash, is_moderator)
+				VALUES (?, 'report-mod@example.test', 'fixture', true)
+				""", moderatorId);
+		CsrfCookie authorCsrf = csrfCookie(author);
+		CsrfCookie reporterCsrf = csrfCookie(reporter);
+		CsrfCookie moderatorCsrf = csrfCookie(moderator);
+		UUID id = createConversation(author, authorCsrf, "Reported record", null, null, List.of(), "public");
+		String reportPath = "/api/v1/conversations/{conversationId}/reports";
+		String queuePath = "/api/v1/moderation/reports";
+		String request = """
+				{"reason":"privacy","notes":"Please check this test record."}
+				""";
+		mockMvc.perform(post(reportPath, id).session(reporter)
+						.cookie(reporterCsrf.cookie()).header(reporterCsrf.headerName(), reporterCsrf.token())
+						.contentType(MediaType.APPLICATION_JSON).content(request))
+				.andExpect(status().isNotFound());
+		publishConversation(author, authorCsrf, id);
+		for (int attempt = 0; attempt < 2; attempt++) {
+			mockMvc.perform(post(reportPath, id).session(reporter)
+							.cookie(reporterCsrf.cookie()).header(reporterCsrf.headerName(), reporterCsrf.token())
+							.contentType(MediaType.APPLICATION_JSON).content(request))
+					.andExpect(status().isNoContent());
+		}
+		mockMvc.perform(get(queuePath)).andExpect(status().isUnauthorized());
+		mockMvc.perform(get(queuePath).session(reporter)).andExpect(status().isForbidden());
+		mockMvc.perform(get(queuePath).session(moderator)).andExpect(status().isForbidden());
+		jdbcTemplate.update("UPDATE user_credentials SET email_verified_at = CURRENT_TIMESTAMP WHERE user_id = ?", moderatorId);
+		MvcResult queue = mockMvc.perform(get(queuePath).session(moderator))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.items.length()").value(1))
+				.andExpect(jsonPath("$.items[0].conversationId").value(id.toString()))
+				.andExpect(jsonPath("$.items[0].reason").value("privacy"))
+				.andExpect(jsonPath("$.items[0].reporterId").doesNotExist())
+				.andReturn();
+		String reportId = objectMapper.readTree(queue.getResponse().getContentAsString()).get("items").get(0).get("id").asString();
+		String resolvePath = queuePath + "/{reportId}/resolve";
+		mockMvc.perform(post(resolvePath, reportId).session(reporter)
+						.cookie(reporterCsrf.cookie()).header(reporterCsrf.headerName(), reporterCsrf.token())
+						.contentType(MediaType.APPLICATION_JSON).content("{\"outcome\":\"archive\"}"))
+				.andExpect(status().isForbidden());
+		mockMvc.perform(post(resolvePath, reportId).session(moderator)
+						.cookie(moderatorCsrf.cookie()).header(moderatorCsrf.headerName(), moderatorCsrf.token())
+						.contentType(MediaType.APPLICATION_JSON).content("{\"outcome\":\"archive\"}"))
+				.andExpect(status().isNoContent());
+		mockMvc.perform(get(queuePath).session(moderator)).andExpect(jsonPath("$.items.length()").value(0));
+		mockMvc.perform(get("/api/v1/conversations/{conversationId}", id)).andExpect(status().isNotFound());
+		mockMvc.perform(get("/api/v1/conversations/{conversationId}", id).session(author))
+				.andExpect(jsonPath("$.status").value("archived"));
+		mockMvc.perform(get("/api/v1/conversations").param("q", "Reported record"))
+				.andExpect(jsonPath("$.totalElements").value(0));
+	}
+
+	@Test
 	void onlyOwnerCanUnpublishAndTheRecordBecomesAnEditableDraft() throws Exception {
 		MockHttpSession owner = authenticatedSession("unpublish-owner@example.test", "Unpublish Owner");
 		MockHttpSession reader = authenticatedSession("unpublish-reader@example.test", "Unpublish Reader");
