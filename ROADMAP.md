@@ -122,12 +122,13 @@ Authors can load a Forksy-format JSON file into the conversation editor, review 
 
 ## Phase 7 — Production readiness and launch
 
-**Status: Planned**
+**Status: Local staging verified. Hosted beta remains open.**
 
-- Review privacy, content reporting/moderation, rate limits, and abuse handling.
-- Add operational logging, metrics, backups, and recovery procedures.
-- Add end-to-end coverage, accessibility checks, CI, deployment configuration, and production database migration practices.
-- Verify security and performance against expected launch traffic.
+The local stack provides HTTPS, private PostgreSQL, test email delivery, verified moderation, and Prometheus monitoring. CI runs the browser suite. Database restoration and application rollback were rehearsed against staging fixtures.
+
+- Configure the hosted beta with production email delivery and managed secrets.
+- Set up backups and monitoring for the hosted environment, and assign responsibility for reviewing reports.
+- Verify migrations, security, and performance against expected beta traffic.
 
 **Exit criteria**
 

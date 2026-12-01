@@ -115,7 +115,7 @@ export function ExplorePage() {
   const popular = sort === "most_forked";
 
   return (
-    <AppShell active="explore" breadcrumb="Conversations / Explore">
+    <AppShell active="explore">
       <section className="explore-page" aria-labelledby="explore-title">
         <div className="explore-heading">
           <div>
@@ -357,17 +357,13 @@ function ConversationRecord({
 
   return (
     <article className="conversation-record">
-      <p className="record-classification">
-        {conversation.category ?? "Uncategorized"}
-      </p>
       <h3>
         <Link href={`/conversations/${encodeURIComponent(conversation.id)}`}>
           {conversation.title}
         </Link>
       </h3>
-      <p className="record-description">
-        {conversation.description || "No description provided."}
-      </p>
+      {conversation.category && <p className="record-classification">{conversation.category}</p>}
+      {conversation.description && <p className="record-description">{conversation.description}</p>}
       {conversation.tags.length > 0 && (
         <ul aria-label="Conversation tags" className="record-tags">
           {conversation.tags.map((tag) => (

@@ -44,8 +44,7 @@ tier; no provider has been selected.
 ## Brand Commitments
 
 The product name is Forksy. The GitHub analogy is a product-positioning
-reference, not an instruction to copy GitHub's visual identity. No logo, visual
-style, or brand assets have been specified.
+reference. Dialogue Score is the visual direction for Forksy's web app. The home page gives discovery priority and shows how a fork keeps a link to its source.
 
 ## Evidence on Hand
 

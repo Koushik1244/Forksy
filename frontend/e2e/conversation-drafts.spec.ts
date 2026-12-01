@@ -202,3 +202,22 @@ test("keyboard users can jump from navigation to page content", async ({ page })
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
 });
+
+test("the home example highlights the fork change and leads into Explore", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto("/");
+  await expect(page.getByRole("complementary").getByRole("link", { name: "Sign in" })).toBeVisible();
+  const highlight = page.getByRole("button", { name: "Highlight change" });
+  const sample = page.getByRole("region", { name: "Why the sky looks blue" });
+  const sampleBounds = await sample.boundingBox();
+  const buttonBounds = await highlight.boundingBox();
+  expect(sampleBounds).not.toBeNull();
+  expect(buttonBounds).not.toBeNull();
+  expect(buttonBounds!.x + buttonBounds!.width).toBeLessThanOrEqual(sampleBounds!.x + sampleBounds!.width);
+  await expect(highlight).toHaveAttribute("aria-pressed", "false");
+  await highlight.click();
+  await expect(highlight).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("region", { name: "Fork example" }).locator(".example-turn-highlighted")).toBeVisible();
+  await page.getByRole("link", { name: "Explore conversations", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Explore conversations", exact: true })).toBeVisible();
+});

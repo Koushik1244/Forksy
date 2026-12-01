@@ -474,7 +474,7 @@ export function ConversationForm({ conversationId }: ConversationFormProps) {
           )}
         </section>
         <aside className="record-panel">
-          <h2>Catalogue record</h2>
+          <h2>Conversation details</h2>
           <label className="form-field">
             <span>Provider <span className="optional">(optional)</span></span>
             <input

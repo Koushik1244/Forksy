@@ -1,175 +1,430 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T12:44:00+05:30",
+  "generatedAt": "2026-12-01T16:46:45.523Z",
   "title": "Design System: Forksy",
   "extensions": {
     "colorMeta": {
-      "catalogue-green": {
+      "primary": {
         "role": "primary",
-        "displayName": "Catalogue Green",
-        "canonical": "#18352e",
-        "tonalRamp": ["#070d0b", "#1c2825", "#334741", "#4d6860", "#6b8a81", "#92aca4", "#becdc9", "#ebf0ee"]
+        "displayName": "Action Violet",
+        "tonalRamp": [
+          "oklch(15% 0.0663 283.1)",
+          "oklch(27% 0.1032 283.1)",
+          "oklch(38% 0.1400 283.1)",
+          "oklch(50% 0.1714 283.1)",
+          "oklch(62% 0.1843 283.1)",
+          "oklch(73% 0.1585 283.1)",
+          "oklch(84% 0.1142 283.1)",
+          "oklch(95% 0.0553 283.1)"
+        ]
       },
-      "catalogue-green-light": {
+      "indigo-shell": {
         "role": "primary",
-        "displayName": "Reading Green",
-        "canonical": "#315447",
-        "tonalRamp": ["#060d0a", "#1a2923", "#31483f", "#4a695d", "#678c7d", "#8fada1", "#bccec6", "#eaf0ee"]
+        "displayName": "Shell Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.0251 280.1)",
+          "oklch(27% 0.0391 280.1)",
+          "oklch(38% 0.0531 280.1)",
+          "oklch(50% 0.0650 280.1)",
+          "oklch(62% 0.0699 280.1)",
+          "oklch(73% 0.0601 280.1)",
+          "oklch(84% 0.0433 280.1)",
+          "oklch(95% 0.0210 280.1)"
+        ]
       },
-      "catalogue-paper": {
-        "role": "neutral",
-        "displayName": "Catalogue Paper",
-        "canonical": "#f2efe3",
-        "tonalRamp": ["#0c0b09", "#262521", "#44423b", "#646158", "#858278", "#a7a59c", "#cac9c4", "#efeeed"]
+      "indigo-active": {
+        "role": "primary",
+        "displayName": "Active Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.0278 279.4)",
+          "oklch(27% 0.0433 279.4)",
+          "oklch(38% 0.0587 279.4)",
+          "oklch(50% 0.0719 279.4)",
+          "oklch(62% 0.0773 279.4)",
+          "oklch(73% 0.0665 279.4)",
+          "oklch(84% 0.0479 279.4)",
+          "oklch(95% 0.0232 279.4)"
+        ]
       },
-      "catalogue-white": {
-        "role": "neutral",
-        "displayName": "Warm White",
-        "canonical": "#fbf9f2",
-        "tonalRamp": ["#0b0b0a", "#262523", "#43423e", "#63615c", "#84827c", "#a6a5a0", "#cac9c6", "#efeeed"]
+      "violet-ink": {
+        "role": "primary",
+        "displayName": "Violet Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0521 287.6)",
+          "oklch(27% 0.0810 287.6)",
+          "oklch(38% 0.1099 287.6)",
+          "oklch(50% 0.1345 287.6)",
+          "oklch(62% 0.1446 287.6)",
+          "oklch(73% 0.1243 287.6)",
+          "oklch(84% 0.0896 287.6)",
+          "oklch(95% 0.0434 287.6)"
+        ]
       },
-      "catalogue-ink": {
-        "role": "neutral",
-        "displayName": "Record Ink",
-        "canonical": "#203b33",
-        "tonalRamp": ["#070d0b", "#1c2824", "#344641", "#4e685f", "#6d8a80", "#93aba3", "#bfcdc8", "#ebf0ee"]
+      "violet-focus": {
+        "role": "primary",
+        "displayName": "Violet Focus",
+        "tonalRamp": [
+          "oklch(15% 0.0735 283.2)",
+          "oklch(27% 0.1144 283.2)",
+          "oklch(38% 0.1552 283.2)",
+          "oklch(50% 0.1899 283.2)",
+          "oklch(62% 0.2042 283.2)",
+          "oklch(73% 0.1757 283.2)",
+          "oklch(84% 0.1266 283.2)",
+          "oklch(95% 0.0613 283.2)"
+        ]
       },
-      "catalogue-muted": {
-        "role": "neutral",
-        "displayName": "Muted Record",
-        "canonical": "#526057",
-        "tonalRamp": ["#090c0a", "#212723", "#3c453f", "#58655d", "#78877d", "#9ca9a1", "#c4cbc6", "#edefed"]
+      "lavender-focus": {
+        "role": "primary",
+        "displayName": "Lavender Focus",
+        "tonalRamp": [
+          "oklch(15% 0.0353 292.0)",
+          "oklch(27% 0.0549 292.0)",
+          "oklch(38% 0.0745 292.0)",
+          "oklch(50% 0.0911 292.0)",
+          "oklch(62% 0.0980 292.0)",
+          "oklch(73% 0.0843 292.0)",
+          "oklch(84% 0.0608 292.0)",
+          "oklch(95% 0.0294 292.0)"
+        ]
       },
-      "catalogue-line": {
-        "role": "neutral",
-        "displayName": "Catalogue Rule",
-        "canonical": "#c9c7b9",
-        "tonalRamp": ["#0c0b09", "#262520", "#43423a", "#636257", "#858376", "#a7a59b", "#cac9c3", "#efeeec"]
-      },
-      "catalogue-ochre": {
+      "fork-teal": {
         "role": "secondary",
-        "displayName": "Index Ochre",
-        "canonical": "#765d20",
-        "tonalRamp": ["#0f0a02", "#2e240c", "#50401a", "#745e2a", "#997f44", "#b8a374", "#d5c8ad", "#f2eee6"]
+        "displayName": "Fork Teal",
+        "tonalRamp": [
+          "oklch(15% 0.0318 183.5)",
+          "oklch(27% 0.0494 183.5)",
+          "oklch(38% 0.0671 183.5)",
+          "oklch(50% 0.0821 183.5)",
+          "oklch(62% 0.0883 183.5)",
+          "oklch(73% 0.0759 183.5)",
+          "oklch(84% 0.0547 183.5)",
+          "oklch(95% 0.0265 183.5)"
+        ]
       },
-      "catalogue-error": {
+      "fork-tint": {
+        "role": "secondary",
+        "displayName": "Teal Tint",
+        "tonalRamp": [
+          "oklch(15% 0.0079 179.2)",
+          "oklch(27% 0.0123 179.2)",
+          "oklch(38% 0.0167 179.2)",
+          "oklch(50% 0.0205 179.2)",
+          "oklch(62% 0.0220 179.2)",
+          "oklch(73% 0.0189 179.2)",
+          "oklch(84% 0.0137 179.2)",
+          "oklch(95% 0.0066 179.2)"
+        ]
+      },
+      "error-rose": {
         "role": "tertiary",
-        "displayName": "Record Error",
-        "canonical": "#8d3029",
-        "tonalRamp": ["#170504", "#3e1714", "#692d27", "#98443b", "#c36156", "#de8c82", "#eebbb4", "#fbeae8"]
+        "displayName": "Error Rose",
+        "tonalRamp": [
+          "oklch(15% 0.0505 6.3)",
+          "oklch(27% 0.0785 6.3)",
+          "oklch(38% 0.1066 6.3)",
+          "oklch(50% 0.1304 6.3)",
+          "oklch(62% 0.1402 6.3)",
+          "oklch(73% 0.1206 6.3)",
+          "oklch(84% 0.0869 6.3)",
+          "oklch(95% 0.0421 6.3)"
+        ]
       },
-      "catalogue-focus": {
-        "role": "secondary",
-        "displayName": "Focus Ochre",
-        "canonical": "#9c7622",
-        "tonalRamp": ["#110a00", "#312202", "#553e06", "#7c5b0c", "#a27c29", "#bfa065", "#d9c7a4", "#f4eee3"]
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "tonalRamp": [
+          "oklch(15% 0.0034 279.7)",
+          "oklch(27% 0.0052 279.7)",
+          "oklch(38% 0.0071 279.7)",
+          "oklch(50% 0.0087 279.7)",
+          "oklch(62% 0.0094 279.7)",
+          "oklch(73% 0.0080 279.7)",
+          "oklch(84% 0.0058 279.7)",
+          "oklch(95% 0.0028 279.7)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface White",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(27% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(50% 0.0000 0.0)",
+          "oklch(62% 0.0000 0.0)",
+          "oklch(73% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0196 280.9)",
+          "oklch(27% 0.0305 280.9)",
+          "oklch(38% 0.0414 280.9)",
+          "oklch(50% 0.0506 280.9)",
+          "oklch(62% 0.0544 280.9)",
+          "oklch(73% 0.0468 280.9)",
+          "oklch(84% 0.0338 280.9)",
+          "oklch(95% 0.0163 280.9)"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0188 280.0)",
+          "oklch(27% 0.0292 280.0)",
+          "oklch(38% 0.0396 280.0)",
+          "oklch(50% 0.0485 280.0)",
+          "oklch(62% 0.0521 280.0)",
+          "oklch(73% 0.0448 280.0)",
+          "oklch(84% 0.0323 280.0)",
+          "oklch(95% 0.0156 280.0)"
+        ]
+      },
+      "lavender": {
+        "role": "neutral",
+        "displayName": "Lavender",
+        "tonalRamp": [
+          "oklch(15% 0.0088 278.4)",
+          "oklch(27% 0.0137 278.4)",
+          "oklch(38% 0.0185 278.4)",
+          "oklch(50% 0.0227 278.4)",
+          "oklch(62% 0.0244 278.4)",
+          "oklch(73% 0.0210 278.4)",
+          "oklch(84% 0.0151 278.4)",
+          "oklch(95% 0.0073 278.4)"
+        ]
+      },
+      "divider": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "tonalRamp": [
+          "oklch(15% 0.0100 276.8)",
+          "oklch(27% 0.0155 276.8)",
+          "oklch(38% 0.0210 276.8)",
+          "oklch(50% 0.0257 276.8)",
+          "oklch(62% 0.0277 276.8)",
+          "oklch(73% 0.0238 276.8)",
+          "oklch(84% 0.0171 276.8)",
+          "oklch(95% 0.0083 276.8)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "tonalRamp": [
+          "oklch(15% 0.0217 274.4)",
+          "oklch(27% 0.0337 274.4)",
+          "oklch(38% 0.0458 274.4)",
+          "oklch(50% 0.0560 274.4)",
+          "oklch(62% 0.0602 274.4)",
+          "oklch(73% 0.0518 274.4)",
+          "oklch(84% 0.0373 274.4)",
+          "oklch(95% 0.0181 274.4)"
+        ]
+      },
+      "shell-text": {
+        "role": "neutral",
+        "displayName": "Shell Text",
+        "tonalRamp": [
+          "oklch(15% 0.0073 279.9)",
+          "oklch(27% 0.0113 279.9)",
+          "oklch(38% 0.0153 279.9)",
+          "oklch(50% 0.0188 279.9)",
+          "oklch(62% 0.0202 279.9)",
+          "oklch(73% 0.0174 279.9)",
+          "oklch(84% 0.0125 279.9)",
+          "oklch(95% 0.0061 279.9)"
+        ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Geist Display",
-        "purpose": "Homepage statement and key product message."
+        "displayName": "Display",
+        "purpose": "The tightly tracked opening statement."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page and conversation headings."
+      },
+      "title": {
+        "displayName": "Record title",
+        "purpose": "Titles of individual discovery records."
+      },
+      "sample-title": {
+        "displayName": "Comparison title",
+        "purpose": "The heading over both parts of the comparison."
       },
       "body": {
-        "displayName": "Geist",
-        "purpose": "Conversation transcript and supporting copy."
+        "displayName": "Transcript",
+        "purpose": "Long-form conversation text within a 72ch measure."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Visible labels for inputs."
+      },
+      "role": {
+        "displayName": "Transcript role",
+        "purpose": "Track uppercase role labels in the reader."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Shared primary and outline buttons."
       },
       "code": {
-        "displayName": "Geist Mono",
-        "purpose": "Inline and block code."
+        "displayName": "Code",
+        "purpose": "Monospace text in fenced transcript code."
       }
     },
     "motion": [
       {
-        "name": "catalogue-arrive",
-        "value": "480ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "One soft arrival for the homepage example record."
+        "name": "navigation-state",
+        "value": "140ms ease-out",
+        "purpose": "Transitions navigation background and text color."
+      },
+      {
+        "name": "button-state",
+        "value": "150ms ease-out",
+        "purpose": "Transitions button background, border, and text color."
+      },
+      {
+        "name": "revised-turn-highlight",
+        "value": "220ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Transitions the revised assistant reply into the teal highlight."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Substitutes a near-instant duration when reduced motion is requested."
       }
     ],
     "breakpoints": [
-      { "name": "small", "value": "620px" },
-      { "name": "medium", "value": "820px" },
-      { "name": "wide", "value": "1050px" }
+      {
+        "name": "home-stack",
+        "value": "1050px"
+      },
+      {
+        "name": "workspace-stack",
+        "value": "820px"
+      },
+      {
+        "name": "compact",
+        "value": "620px"
+      }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Primary button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The page's main action.",
-      "html": "<button class=\"ds-button-primary\">Create draft</button>",
-      "css": ".ds-button-primary { min-height: 42px; padding: 9px 14px; border: 1px solid var(--catalogue-green-light); border-radius: 2px; background: var(--catalogue-green-light); color: #fffdf5; font: 620 13px/1.2 Geist, Arial, sans-serif; transition: background-color 150ms ease-out, border-color 150ms ease-out; } .ds-button-primary:hover { border-color: var(--catalogue-green); background: var(--catalogue-green); } .ds-button-primary:focus-visible { outline: 3px solid var(--catalogue-focus); outline-offset: 3px; }"
+      "description": "The violet treatment for the main action.",
+      "html": "<button type=\"button\" class=\"ds-button-primary\">Explore conversations <svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14m-7-7 7 7-7 7\"/></svg></button>",
+      "css": ".ds-button-primary { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 9px; padding: 9px 14px; border: 1px solid var(--forksy-accent, #5443be); border-radius: 8px; background: var(--forksy-accent, #5443be); color: var(--forksy-surface, #fff); cursor: pointer; font: 620 13px/1.2 var(--font-geist-sans, Geist), sans-serif; text-decoration: none; transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }\n.ds-button-primary:hover:not(:disabled) { border-color: var(--forksy-shell, #26274e); background: var(--forksy-shell, #26274e); }\n.ds-button-primary:focus-visible { outline: 3px solid var(--forksy-focus, #6350dc); outline-offset: 3px; }\n.ds-button-primary:disabled { cursor: wait; opacity: 0.62; }\n@media (prefers-reduced-motion: reduce) { .ds-button-primary { transition-duration: 0.01ms !important; } }"
     },
     {
-      "name": "Outline Button",
+      "name": "Outline button",
       "kind": "button",
       "refersTo": "button-outline",
-      "description": "A secondary action on the paper workspace.",
-      "html": "<button class=\"ds-button-outline\">Add message</button>",
-      "css": ".ds-button-outline { min-height: 42px; padding: 9px 14px; border: 1px solid #8e998a; border-radius: 2px; background: var(--catalogue-white); color: var(--catalogue-green); font: 620 13px/1.2 Geist, Arial, sans-serif; } .ds-button-outline:hover { border-color: var(--catalogue-green-light); background: #e9e5d7; } .ds-button-outline:focus-visible { outline: 3px solid var(--catalogue-focus); outline-offset: 3px; }"
+      "description": "White secondary action with a lavender hover state.",
+      "html": "<button type=\"button\" class=\"ds-button-outline\">Cancel</button>",
+      "css": ".ds-button-outline { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 9px; padding: 9px 14px; border: 1px solid var(--forksy-field-line, #7881a8); border-radius: 8px; background: var(--forksy-surface, #fff); color: var(--forksy-shell, #26274e); cursor: pointer; font: 620 13px/1.2 var(--font-geist-sans, Geist), sans-serif; text-decoration: none; transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }\n.ds-button-outline:hover:not(:disabled) { border-color: var(--forksy-accent, #5443be); background: var(--forksy-lavender, #eaedff); }\n.ds-button-outline:focus-visible { outline: 3px solid var(--forksy-focus, #6350dc); outline-offset: 3px; }\n.ds-button-outline:disabled { cursor: wait; opacity: 0.62; }\n@media (prefers-reduced-motion: reduce) { .ds-button-outline { transition-duration: 0.01ms !important; } }"
     },
     {
-      "name": "Text Field",
+      "name": "Highlight change",
+      "kind": "button",
+      "refersTo": "highlight-toggle",
+      "description": "Toggle for the revised turn in a fork comparison.",
+      "html": "<label class=\"ds-highlight\"><input type=\"checkbox\" class=\"ds-highlight-input\"><span class=\"ds-highlight-label\">Highlight change</span></label>",
+      "css": ".ds-highlight-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }\n.ds-highlight-label { display: inline-block; box-sizing: border-box; flex: 0 0 auto; max-width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid var(--forksy-field-line, #7881a8); border-radius: 8px; background: var(--forksy-surface, #fff); color: var(--forksy-violet-ink, #5443a0); cursor: pointer; font: 650 12px/1.5 var(--font-geist-sans, Geist), sans-serif; }\n.ds-highlight-label:hover, .ds-highlight-input:checked + .ds-highlight-label { border-color: var(--forksy-teal, #0a766b); background: var(--forksy-teal-tint, #e1f5f0); color: var(--forksy-teal, #0a766b); }\n.ds-highlight-input:focus-visible + .ds-highlight-label { outline: 3px solid var(--forksy-focus, #6350dc); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text field",
       "kind": "input",
       "refersTo": "text-field",
-      "description": "A text entry field for account and conversation forms.",
-      "html": "<label class=\"ds-field\"><span>Conversation title</span><input value=\"A clear record title\"></label>",
-      "css": ".ds-field { display: grid; gap: 8px; color: var(--catalogue-ink); font: 640 13px/1.4 Geist, Arial, sans-serif; } .ds-field input { min-height: 43px; padding: 8px 10px; border: 1px solid #aeb2a2; border-radius: 1px; background: var(--catalogue-white); color: var(--catalogue-ink); font: 400 14px/1.5 Geist, Arial, sans-serif; } .ds-field input:focus-visible { outline: 3px solid var(--catalogue-focus); outline-offset: 3px; }"
+      "description": "An entry field with a visible label and keyboard focus.",
+      "html": "<label class=\"ds-field\">Title<input class=\"ds-field-input\" type=\"text\" placeholder=\"Conversation title\"></label>",
+      "css": ".ds-field { display: grid; gap: 8px; color: var(--forksy-ink, #262745); font: 640 13px/1.5 var(--font-geist-sans, Geist), sans-serif; }\n.ds-field-input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 43px; padding: 8px 10px; border: 1px solid var(--forksy-field-line, #7881a8); border-radius: 7px; background: var(--forksy-surface, #fff); color: var(--forksy-ink, #262745); font: inherit; }\n.ds-field-input::placeholder { color: var(--forksy-muted, #525575); opacity: 1; }\n.ds-field-input:focus-visible { outline: 3px solid var(--forksy-focus, #6350dc); outline-offset: 3px; }"
     },
     {
-      "name": "Navigation Link",
-      "kind": "nav",
-      "refersTo": "navigation",
-      "description": "A section link in the green rail.",
-      "html": "<a class=\"ds-nav-link\" href=\"#\">Conversations</a>",
-      "css": ".ds-nav-link { display: block; padding: 12px 11px; background: transparent; color: #e0e4d8; font: 400 14px/1.4 Geist, Arial, sans-serif; text-decoration: none; transition: background-color 140ms ease-out, color 140ms ease-out; } .ds-nav-link:hover, .ds-nav-link[aria-current=\"page\"] { background: #315447; color: #fffdf5; } .ds-nav-link:focus-visible { outline: 3px solid var(--catalogue-focus); outline-offset: 3px; }"
-    },
-    {
-      "name": "Status Tag",
+      "name": "Published status",
       "kind": "chip",
-      "refersTo": "status-tag",
-      "description": "A quiet state label for a conversation record.",
-      "html": "<span class=\"ds-status-tag\">Published</span>",
-      "css": ".ds-status-tag { display: inline-block; padding: 5px 7px; border: 1px solid #7d9786; color: #315447; font: 700 10px/1.3 Geist, Arial, sans-serif; letter-spacing: 0.07em; text-transform: uppercase; }"
+      "refersTo": "status-published",
+      "description": "Teal ink and tint identify a published conversation.",
+      "html": "<span class=\"ds-status-published\">Published</span>",
+      "css": ".ds-status-published { display: inline-block; padding: 4px 8px; border: 1px solid #a4cfc7; border-radius: 6px; background: var(--forksy-teal-tint, #e1f5f0); color: var(--forksy-teal, #0a766b); font: 700 11px/1.5 var(--font-geist-sans, Geist), sans-serif; text-transform: capitalize; }"
+    },
+    {
+      "name": "Draft status",
+      "kind": "chip",
+      "refersTo": "status-draft",
+      "description": "Violet ink and lavender identify a draft.",
+      "html": "<span class=\"ds-status-draft\">Draft</span>",
+      "css": ".ds-status-draft { display: inline-block; padding: 4px 8px; border: 1px solid #b8b2e0; border-radius: 6px; background: var(--forksy-lavender, #eaedff); color: var(--forksy-violet-ink, #5443a0); font: 700 11px/1.5 var(--font-geist-sans, Geist), sans-serif; text-transform: capitalize; }"
+    },
+    {
+      "name": "Site navigation",
+      "kind": "nav",
+      "refersTo": "site-navigation",
+      "description": "Indigo navigation with an explicit current page and a lighter keyboard outline.",
+      "html": "<nav class=\"ds-navigation\" aria-label=\"Main navigation\"><a class=\"ds-brand\" href=\"/\"><span class=\"ds-brand-mark\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"18\" r=\"3\"/><circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><path d=\"M18 9v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9m6 3v3\"/></svg></span>Forksy</a><div class=\"ds-nav-links\"><a class=\"ds-nav-link\" href=\"/\" aria-current=\"page\">Home</a><a class=\"ds-nav-link\" href=\"/explore\">Explore</a><a class=\"ds-nav-link\" href=\"/conversations/mine\">My conversations</a><a class=\"ds-nav-link\" href=\"/conversations/new\" aria-label=\"New conversation\"><span class=\"ds-nav-new-full\">New conversation</span><span class=\"ds-nav-new-short\">New</span></a></div></nav>",
+      "css": ".ds-navigation { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(14px, 3vw, 44px); min-height: 72px; box-sizing: border-box; padding: 10px clamp(18px, 5.6vw, 84px); background: var(--forksy-shell, #26274e); color: var(--forksy-shell-text, #eef0ff); font-family: var(--font-geist-sans, Geist), sans-serif; }\n.ds-brand { display: inline-flex; align-items: center; gap: 10px; width: fit-content; color: inherit; font: 750 25px/1.5 var(--font-forksy-display, \"Bricolage Grotesque\"), sans-serif; letter-spacing: -0.03em; text-decoration: none; }\n.ds-brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--forksy-lavender, #eaedff); color: var(--forksy-shell, #26274e); }\n.ds-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }\n.ds-nav-link { display: block; padding: 10px 12px; border-radius: 7px; color: var(--forksy-shell-text, #eef0ff); font-size: 13px; font-weight: 560; text-decoration: none; transition: background-color 140ms ease-out, color 140ms ease-out; }\n.ds-nav-link:hover, .ds-nav-link[aria-current=page] { background: var(--forksy-shell-hover, #3e416f); color: var(--forksy-surface, #fff); }\n.ds-nav-new-short { display: none; }\n.ds-navigation a:focus-visible { outline: 3px solid #c5b9ff; outline-offset: 3px; }\n@media (max-width: 820px) { .ds-navigation { gap: 8px 15px; padding-block: 10px 8px; } .ds-nav-links { grid-column: 1 / -1; grid-row: 2; gap: 3px; } .ds-nav-link { padding: 8px; font-size: 12px; } }\n@media (max-width: 620px) { .ds-nav-new-full { display: none; } .ds-nav-new-short { display: inline; } }\n@media (prefers-reduced-motion: reduce) { .ds-nav-link { transition-duration: 0.01ms !important; } }"
+    },
+    {
+      "name": "Conversation record",
+      "kind": "card",
+      "refersTo": "record-card",
+      "description": "A discovery result with a linked title, classification, and summary.",
+      "html": "<article class=\"ds-record\"><h3 class=\"ds-record-title\"><a href=\"/explore\">Why the sky looks blue</a></h3><p class=\"ds-record-classification\">Science</p><p class=\"ds-record-description\">An explanation of how light scatters through the atmosphere.</p></article>",
+      "css": ".ds-record { min-width: 0; padding: 18px; border: 1px solid var(--forksy-line, #d8dcf0); border-radius: 14px; background: var(--forksy-surface, #fff); color: var(--forksy-ink, #262745); font-family: var(--font-geist-sans, Geist), sans-serif; }\n.ds-record-title { margin: 0; color: var(--forksy-shell, #26274e); font-size: 18px; font-weight: 660; line-height: 1.3; overflow-wrap: anywhere; }\n.ds-record-title a { color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }\n.ds-record-title a:hover { text-decoration-color: currentColor; }\n.ds-record-title a:focus-visible { outline: 3px solid var(--forksy-focus, #6350dc); outline-offset: 3px; }\n.ds-record-classification { width: fit-content; margin: 7px 0; padding: 2px 7px; border-radius: 4px; background: var(--forksy-lavender, #eaedff); color: var(--forksy-violet-ink, #5443a0); font-size: 11px; font-weight: 680; text-transform: capitalize; }\n.ds-record-description { display: -webkit-box; min-height: 3.2em; margin: 8px 0 11px; overflow: hidden; color: var(--forksy-muted, #525575); font-size: 13px; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }\n@media (max-width: 620px) { .ds-record { padding: 15px; } }"
+    },
+    {
+      "name": "Conversation comparison",
+      "kind": "custom",
+      "refersTo": "conversation-comparison",
+      "description": "Two named versions share one reading surface and an optional highlight on the revised reply.",
+      "html": "<section class=\"ds-comparison\" aria-labelledby=\"ds-comparison-heading\"><header class=\"ds-comparison-header\"><h2 id=\"ds-comparison-heading\">Why the sky looks blue</h2><p>An example of a conversation and its fork.</p></header><div class=\"ds-comparison-parts\"><section class=\"ds-comparison-part\" aria-labelledby=\"ds-original-heading\"><div class=\"ds-comparison-part-heading\"><h3 id=\"ds-original-heading\">Original conversation</h3></div><div class=\"ds-comparison-turn\"><p class=\"ds-comparison-role\">User</p><p>Why does the sky look blue on a clear day?</p></div><div class=\"ds-comparison-turn\"><p class=\"ds-comparison-role\">Assistant</p><p>Air molecules scatter shorter blue wavelengths more strongly than longer red wavelengths.</p></div></section><section class=\"ds-comparison-part ds-comparison-fork\" aria-labelledby=\"ds-fork-heading\"><div class=\"ds-comparison-part-heading\"><h3 id=\"ds-fork-heading\"><svg aria-hidden=\"true\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"18\" r=\"3\"/><circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><path d=\"M18 9v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9m6 3v3\"/></svg> Fork example</h3><label><input class=\"ds-comparison-highlight-input\" type=\"checkbox\"><span class=\"ds-comparison-highlight\">Highlight change</span></label></div><div class=\"ds-comparison-turn\"><p class=\"ds-comparison-role\">User</p><p>Why does the sky look blue on a clear day?</p></div><div class=\"ds-comparison-turn ds-comparison-revised\"><p class=\"ds-comparison-role\">Assistant · Revised</p><p>Air scatters blue light, which makes the sky look blue. At sunset, sunlight travels through more air, scattering blue away and leaving more red and orange.</p></div></section></div><p class=\"ds-comparison-footnote\">Every fork starts as an editable draft and keeps a link to its source.</p></section>",
+      "css": ".ds-comparison { min-width: 0; overflow: hidden; border: 1px solid #bbc1e6; border-radius: 16px; background: var(--forksy-surface, #fff); color: var(--forksy-ink, #262745); font: 400 15px/1.5 var(--font-geist-sans, Geist), sans-serif; }\n.ds-comparison-header { padding: 24px; }\n.ds-comparison-header h2 { max-width: 34ch; margin: 0; font: 690 26px/1.28 var(--font-forksy-display, \"Bricolage Grotesque\"), sans-serif; letter-spacing: -0.02em; }\n.ds-comparison-header p { margin: 7px 0 0; color: var(--forksy-muted, #525575); font-size: 13px; }\n.ds-comparison-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--forksy-line, #d8dcf0); }\n.ds-comparison-part { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; }\n.ds-comparison-part + .ds-comparison-part { border-left: 1px solid var(--forksy-line, #d8dcf0); }\n.ds-comparison-part-heading { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 58px; padding: 10px 20px; background: var(--forksy-lavender, #eaedff); }\n.ds-comparison-part h3 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--forksy-violet-ink, #5443a0); font-size: 14px; font-weight: 680; }\n.ds-comparison-fork .ds-comparison-part-heading { background: var(--forksy-teal-tint, #e1f5f0); }\n.ds-comparison-fork h3, .ds-comparison-fork .ds-comparison-role { color: var(--forksy-teal, #0a766b); }\n.ds-comparison-turn { box-sizing: border-box; display: grid; align-content: start; gap: 6px; min-height: 105px; padding: 14px 20px; border-top: 1px solid var(--forksy-line, #d8dcf0); }\n.ds-comparison-turn:last-child { background: var(--forksy-canvas, #f6f7fe); transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1); }\n.ds-comparison-turn p { margin: 0; line-height: 1.55; }\n.ds-comparison-role { color: var(--forksy-violet-ink, #5443a0); font-size: 12px; font-weight: 700; }\n.ds-comparison-footnote { margin: 0; padding: 14px 20px; border-top: 1px solid var(--forksy-line, #d8dcf0); color: var(--forksy-muted, #525575); font-size: 13px; }\n.ds-comparison-highlight-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }\n.ds-comparison-highlight { display: inline-block; box-sizing: border-box; flex: 0 0 auto; max-width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid var(--forksy-field-line, #7881a8); border-radius: 8px; background: var(--forksy-surface, #fff); color: var(--forksy-violet-ink, #5443a0); cursor: pointer; font: 650 12px/1.5 var(--font-geist-sans, Geist), sans-serif; }\n.ds-comparison-highlight:hover, .ds-comparison-highlight-input:checked + .ds-comparison-highlight { border-color: var(--forksy-teal, #0a766b); background: var(--forksy-teal-tint, #e1f5f0); color: var(--forksy-teal, #0a766b); }\n.ds-comparison-highlight-input:focus-visible + .ds-comparison-highlight { outline: 3px solid var(--forksy-focus, #6350dc); outline-offset: 3px; }\n.ds-comparison-fork:has(.ds-comparison-highlight-input:checked) .ds-comparison-revised { background: var(--forksy-teal-tint, #e1f5f0); }\n@media (max-width: 620px) { .ds-comparison-parts { grid-template-columns: 1fr; } .ds-comparison-part + .ds-comparison-part { border-top: 1px solid var(--forksy-line, #d8dcf0); border-left: 0; } .ds-comparison-header { padding: 16px; } .ds-comparison-header h2 { font-size: 22px; } .ds-comparison-part-heading, .ds-comparison-turn, .ds-comparison-footnote { min-height: auto; padding-inline: 16px; } }\n@media (prefers-reduced-motion: reduce) { .ds-comparison-turn:last-child { transition-duration: 0.01ms !important; } }"
     }
   ],
   "narrative": {
-    "northStar": "The Reference Library Catalogue",
-    "overview": "Forksy presents conversations as records worth keeping and returning to. Its deep-green navigation rail, pale paper workspace, and ochre indexing marks borrow the calm order of a reference catalogue without making the interface feel archival or difficult to operate. The conversation remains the main content; source details support it rather than competing for attention. Controls stay familiar and direct. Surfaces are flat, borders are quiet, and small typographic labels help index content rather than decorate it.",
+    "northStar": "Dialogue Score",
+    "overview": "Forksy takes its visual structure from the paired parts of a chamber score. Original and forked turns follow the same reading order. Shared dividers and aligned role labels make the point of departure easy to see.\n\nDeep indigo gives navigation a clear boundary. Light lavender surrounds white reading surfaces. Compact controls leave room for conversation text, while violet and teal mark the relationship between versions.",
     "keyCharacteristics": [
-      "Deep green rail against a warm paper workspace.",
-      "Transcript-first reading and authoring with role and time indexes.",
-      "Compact source metadata and restrained catalogue marks."
+      "Indigo navigation above a cool lavender and white workspace.",
+      "Explicit labels and paired accents for the original and the fork.",
+      "Flat panels, fine dividers, and short color transitions for feedback."
     ],
     "rules": [
       {
-        "name": "The Index Accent Rule",
-        "body": "Reserve ochre for small indexing cues and focus; do not use it as a large decorative field.",
+        "name": "The Original and Fork Rule",
+        "body": "Pair violet and teal with written labels so each conversation version is identifiable by name.",
         "section": "colors"
       },
       {
         "name": "The Transcript Measure Rule",
-        "body": "Let long-form message text breathe; keep metadata and labels compact rather than shrinking the conversation.",
+        "body": "Keep long-form messages within 72ch and set nearby role and time metadata as compact labels.",
         "section": "typography"
       },
       {
-        "name": "The Flat Record Rule",
-        "body": "Separate content with space, tonal changes, and complete dividers instead of floating card shadows.",
+        "name": "The Flat Surfaces Rule",
+        "body": "Use surface color and fine borders to group related content within the workspace.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep the conversation transcript more prominent than its metadata.",
-      "Do use ochre for compact indexing and keyboard focus.",
-      "Do preserve ordered turns and show available source attribution.",
-      "Do keep controls familiar, labeled, and usable with a keyboard."
+      "Do name both conversation versions and preserve their reading order as the layout stacks.",
+      "Do pair tinted surfaces with readable text and a clear keyboard focus outline.",
+      "Do keep the primary action violet and use teal for the fork comparison or published state."
     ],
     "donts": [
-      "Don't use shadows to create floating cards.",
-      "Don't use raw HTML rendering for conversation Markdown.",
-      "Don't compress the transcript to preserve a side panel on mobile.",
-      "Don't use decorative icon glyphs or oversized accent fields."
+      "Don't rely on color alone to identify a conversation version or status.",
+      "Don't use shadows to separate turns or lift the shared reading panels."
     ]
   }
 }

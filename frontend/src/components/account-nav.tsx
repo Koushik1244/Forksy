@@ -69,8 +69,10 @@ export function AccountNav({ onSignedOut }: AccountNavProps) {
     return (
       <div className="sidebar-account">
         <span className="sidebar-label">Signed in as</span>
-        <span className="account-name">{account.displayName}</span>
-        <span className="account-email">{account.email}</span>
+        <span className="account-identity">
+          <span className="account-name">{account.displayName}</span>
+          <span className="account-email" title={account.email}>{account.email}</span>
+        </span>
         {account.moderator && <Link href="/moderation">Moderation</Link>}
         <button
           className="sidebar-action"

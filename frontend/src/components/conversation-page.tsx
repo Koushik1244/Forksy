@@ -153,7 +153,6 @@ export function ConversationPage({ conversationId }: ConversationPageProps) {
 
   return (
     <AppShell
-      active="home"
       breadcrumb="Conversations / Record"
       actions={
         canPublish ? (
@@ -330,7 +329,7 @@ export function ConversationPage({ conversationId }: ConversationPageProps) {
               ))}
             </section>
             <aside className="reading-record">
-              <h2>Catalogue record</h2>
+              <h2>Conversation details</h2>
               <dl>
                 <div>
                   <dt>Provider</dt>

@@ -1,6 +1,6 @@
 # Forksy Project Status
 
-_Status as of November 29, 2026_
+_Status as of December 1, 2026_
 
 ## What is Forksy?
 
@@ -8,9 +8,7 @@ Forksy is a platform for publishing, reading, discovering, and forking AI conver
 
 ## How much is done?
 
-The roadmap has **8 phases**. **Phases 0-5 are complete (6 of 8, 75% by phase count)**. Phases 6-7 remain. This is a phase-count estimate, not a measure of time or effort; the phases are different sizes.
-
-The MVP workflow for publishing, discovering, reading, and forking conversations is implemented. Forksy is not production-ready; provider integrations and launch hardening remain.
+**Six of eight roadmap phases are complete.** Phase 6 has JSON transcript import. Phase 7 has a verified local staging stack and the account, moderation, and recovery features needed to rehearse a beta.
 
 ## What has been built?
 
@@ -23,6 +21,9 @@ The MVP workflow for publishing, discovering, reading, and forking conversations
 - Public Explore page with database-paginated public-only listings, case-insensitive search, category/tag filters, newest/popular sorting, and loading/error/empty states.
 - Markdown conversation display without enabling raw HTML.
 - Local-development services are bound to loopback by default.
+- My Conversations gives authors access to drafts, publications, and forks. Owners can unpublish a conversation and return it to a draft.
+- JSON transcript import previews the messages and source details before saving. It preserves message order and timestamp precision.
+- The Dialogue Score redesign makes Explore the home page's main action and demonstrates how a fork relates to its source.
 
 ## Technology stack
 
@@ -33,37 +34,30 @@ The MVP workflow for publishing, discovering, reading, and forking conversations
 | Database | PostgreSQL 18 |
 | Local development | Docker Compose, npm, Maven wrapper |
 
-The backend owns authentication, access control, and conversation management. Future AI-provider adapters will remain separate from conversation storage and APIs. **No AI provider is integrated yet**; a provider should only be selected if it offers a usable free tier, as planned.
+The backend owns authentication, access control, and conversation management. A future live provider must offer a usable free tier, and its adapter will stay separate from conversation storage and APIs.
 
 ## What remains?
 
-### Phase 5 - Discovery
-
-**Complete.** `GET /api/v1/conversations` filters and paginates in PostgreSQL and returns lightweight cards and public-only facets, without transcripts. Search is case-insensitive across titles and descriptions; category and repeated tags filter records; sorting supports newest and most publicly forked. The responsive `/explore` page uses live API data, with loading, empty, and recoverable error states.
-
-The local database used for the latest browser check had one public conversation and no public category or tag facets. The UI showed those empty facets honestly; integration tests cover populated filters, pagination, sorting, search, and enforcement that private and unlisted conversations never appear.
-
 ### Phase 6 - AI-provider integrations
 
-- Choose an initial import/provider route with a usable free tier.
-- Build provider adapters behind a provider boundary.
-- Keep credentials in environment/managed secret configuration and test adapters without live credentials.
+Use beta feedback to decide which live provider, if any, users need. Verify free-tier limits and terms before implementing a provider adapter.
 
 ### Phase 7 - Production readiness
 
-- Add login/register rate limiting, email verification, password recovery, and production HTTPS/cookie settings.
-- Address duplicate-email account enumeration.
-- Add content reporting/moderation, operational logging/metrics, backups, and recovery procedures.
-- Add CI/deployment practices, repeatable browser E2E tests, and accessibility/performance checks.
+- Local staging verifies HTTPS, secure cookies, a private database, and mail delivery through Mailpit.
+- Authentication now has rate limits, email verification, password reset, and generic email-enabled registration responses. Verified moderators can review reports and archive published conversations.
+- GitHub Actions runs backend tests, frontend lint and build, and Playwright. Staging has structured logs, Prometheus metrics, and tested restore and rollback procedures.
+- A hosted beta still needs a deployment target, production email delivery, and checks against expected traffic.
 
 ## Verification completed
 
-- Backend automated tests: **12 passed**.
+- Backend automated tests: **18 passed**.
+- Browser tests: **10 passed**, including the desktop and mobile accessibility checks.
 - Frontend lint and production build: **passed**.
 - Discovery integration tests cover public-only listing and search, category/tag filtering, sorting, pagination, card metadata, and transcript omission.
 - Browser checks verified Explore search, sorting, empty/error/retry states, public conversation navigation, and the mobile filter toggle. Desktop and 390px mobile layouts were checked without horizontal overflow.
 - Live frontend, discovery API, and backend health checks each returned HTTP 200.
 - Live checks covered registration/login/logout, private-draft isolation, create/edit/publish, public and unlisted direct reads, message order, and persistence after backend restart and PostgreSQL container recreation.
-- Temporary audit accounts and conversations were removed.
+- HTTPS staging was checked with a separate fixture database. A restore preserved transcripts and report records, and the previous app images started successfully against the migrated schema.
 
-Phase 6 provider integration and Phase 7 production readiness remain. See [ROADMAP.md](./ROADMAP.md) for phase details and [AUDIT_REPORT.md](./AUDIT_REPORT.md) for the functional audit and its Phase 5 follow-up.
+See [the roadmap](./ROADMAP.md), [the local staging guide](./ops/STAGING.md), and [the performance baseline](./AUDIT_REPORT.md).
