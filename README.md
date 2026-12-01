@@ -118,6 +118,16 @@ cd backend
 .\mvnw.cmd test
 ```
 
+Run browser regression tests against a local stack with a disposable database. The tests create accounts and drafts in that database. With the backend and frontend running, use another terminal:
+
+```powershell
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+The tests default to `http://localhost:3000` for the frontend and `http://localhost:8080` for the backend. Use `FORKSY_E2E_ORIGIN` and `NEXT_PUBLIC_API_BASE_URL` for alternate URLs.
+
 ## Roadmap
 
 See [ROADMAP.md](./ROADMAP.md) for the phased plan, exit criteria, and MVP scope.

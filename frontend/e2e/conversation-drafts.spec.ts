@@ -1,0 +1,72 @@
+import { randomUUID } from "node:crypto";
+import { expect, test, type APIRequestContext } from "@playwright/test";
+
+import type { Conversation } from "../src/lib/api";
+
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
+const originalTimestamp = "2026-11-29T12:34:56.789Z";
+const draftMessage = "A private draft transcript for the browser tests.";
+
+async function post(request: APIRequestContext, path: string, data: object) {
+  const csrfResponse = await request.get(`${apiBaseUrl}/api/v1/auth/csrf`);
+  await expect(csrfResponse).toBeOK();
+  const { token, headerName } = await csrfResponse.json();
+  const response = await request.post(`${apiBaseUrl}${path}`, {
+    data,
+    headers: { [headerName]: token },
+  });
+  await expect(response).toBeOK();
+  return response;
+}
+
+async function createDraft(request: APIRequestContext) {
+  const accountId = randomUUID();
+  const credentials = {
+    email: `browser-${accountId}@example.test`,
+    password: "Browser-test-fixture-276",
+  };
+  await post(request, "/api/v1/auth/register", {
+    ...credentials,
+    displayName: "Browser Test",
+  });
+  await post(request, "/api/v1/auth/login", credentials);
+  const response = await post(request, "/api/v1/conversations", {
+    title: `Browser draft ${accountId}`,
+    messages: [
+      { role: "user", content: draftMessage, authoredAt: originalTimestamp },
+    ],
+  });
+  return (await response.json()) as Conversation;
+}
+
+test("signing out clears the private transcript and owner controls", async ({ page }) => {
+  const draft = await createDraft(page.request);
+  const path = `/conversations/${draft.id}`;
+  await page.goto(path);
+  await expect(page.getByText(draftMessage)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Publish conversation" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByText(draftMessage)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Publish conversation" })).toHaveCount(0);
+
+  await page.goto(path);
+  await expect(page.getByRole("heading", { name: "Conversation not available" })).toBeVisible();
+  await expect(page.getByText(draftMessage)).toHaveCount(0);
+});
+
+test("editing draft metadata preserves the complete message timestamp", async ({ page }) => {
+  const draft = await createDraft(page.request);
+  const path = `/conversations/${draft.id}`;
+  await page.goto(`${path}/edit`);
+  await page.getByRole("textbox", { name: /^Description/ }).fill("Updated draft description");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page).toHaveURL(path);
+  await expect(page.getByRole("article").getByText("Updated draft description")).toBeVisible();
+
+  const response = await page.request.get(`${apiBaseUrl}/api/v1${path}`);
+  await expect(response).toBeOK();
+  const updated = (await response.json()) as Conversation;
+  expect(updated.messages[0].authoredAt).toBe(originalTimestamp);
+});
