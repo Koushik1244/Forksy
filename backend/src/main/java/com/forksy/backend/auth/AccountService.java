@@ -13,10 +13,12 @@ public class AccountService {
 
 	private final AccountRepository accountRepository;
 	private final PasswordEncoder passwordEncoder;
+	private final AccountEmailService accountEmails;
 
-	public AccountService(AccountRepository accountRepository, PasswordEncoder passwordEncoder) {
+	AccountService(AccountRepository accountRepository, PasswordEncoder passwordEncoder, AccountEmailService accountEmails) {
 		this.accountRepository = accountRepository;
 		this.passwordEncoder = passwordEncoder;
+		this.accountEmails = accountEmails;
 	}
 
 	@Transactional
@@ -27,6 +29,7 @@ public class AccountService {
 
 		try {
 			UUID userId = accountRepository.createAccount(email, displayName, passwordHash);
+			accountEmails.queueRegistrationVerification(userId, email);
 			return accountRepository.findAccount(userId)
 					.orElseThrow(() -> new IllegalStateException("Created account could not be loaded"));
 		} catch (DuplicateKeyException exception) {
@@ -37,6 +40,10 @@ public class AccountService {
 	public AccountResponse getAccount(UUID id) {
 		return accountRepository.findAccount(id)
 				.orElseThrow(() -> new IllegalStateException("Authenticated account could not be loaded"));
+	}
+
+	boolean isSessionCurrent(AccountPrincipal principal) {
+		return !accountEmails.enabled() || accountRepository.hasCurrentCredentials(principal.id(), principal.credentialVersion());
 	}
 
 	static String normalizeEmail(String email) {

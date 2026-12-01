@@ -8,7 +8,13 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-public record AccountPrincipal(UUID id, String email, String displayName, String passwordHash)
+public record AccountPrincipal(
+		UUID id,
+		String email,
+		String displayName,
+		String passwordHash,
+		boolean emailVerified,
+		int credentialVersion)
 		implements UserDetails {
 
 	private static final List<GrantedAuthority> AUTHORITIES = List.of(new SimpleGrantedAuthority("ROLE_USER"));

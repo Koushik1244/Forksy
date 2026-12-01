@@ -27,6 +27,7 @@ class AuthController {
 
 	private final AccountService accountService;
 	private final AuthRateLimiter rateLimiter;
+	private final AccountEmailService accountEmails;
 	private final AuthenticationManager authenticationManager;
 	private final SecurityContextRepository securityContextRepository;
 	private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
@@ -35,12 +36,14 @@ class AuthController {
 	AuthController(
 			AccountService accountService,
 			AuthRateLimiter rateLimiter,
+			AccountEmailService accountEmails,
 			AuthenticationManager authenticationManager,
 			SecurityContextRepository securityContextRepository,
 			SessionAuthenticationStrategy sessionAuthenticationStrategy,
 			LogoutHandler logoutHandler) {
 		this.accountService = accountService;
 		this.rateLimiter = rateLimiter;
+		this.accountEmails = accountEmails;
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
 		this.sessionAuthenticationStrategy = sessionAuthenticationStrategy;
@@ -57,7 +60,14 @@ class AuthController {
 			@Valid @RequestBody RegisterRequest request,
 			HttpServletRequest httpRequest) {
 		rateLimiter.check(AuthRateLimiter.Operation.REGISTER, httpRequest.getRemoteAddr(), request.email());
-		return ResponseEntity.status(HttpStatus.CREATED).body(accountService.register(request));
+		try {
+			AccountResponse account = accountService.register(request);
+			return accountEmails.enabled() ? ResponseEntity.accepted().build()
+					: ResponseEntity.status(HttpStatus.CREATED).body(account);
+		} catch (EmailAlreadyRegisteredException exception) {
+			if (accountEmails.enabled()) return ResponseEntity.accepted().build();
+			throw exception;
+		}
 	}
 
 	@PostMapping("/login")
@@ -68,13 +78,18 @@ class AuthController {
 		rateLimiter.check(AuthRateLimiter.Operation.LOGIN, httpRequest.getRemoteAddr(), request.email());
 		Authentication authentication = authenticationManager.authenticate(
 				UsernamePasswordAuthenticationToken.unauthenticated(request.email(), request.password()));
+		AccountPrincipal principal = (AccountPrincipal) authentication.getPrincipal();
+		if (accountEmails.enabled() && !principal.emailVerified()) {
+			throw new EmailActionException(HttpStatus.FORBIDDEN, "Verify your email",
+					"Verify your email before signing in. You can request a new verification link.");
+		}
 		sessionAuthenticationStrategy.onAuthentication(authentication, httpRequest, httpResponse);
 
 		SecurityContext context = SecurityContextHolder.createEmptyContext();
 		context.setAuthentication(authentication);
 		SecurityContextHolder.setContext(context);
 		securityContextRepository.saveContext(context, httpRequest, httpResponse);
-		return accountService.getAccount(((AccountPrincipal) authentication.getPrincipal()).id());
+		return accountService.getAccount(principal.id());
 	}
 
 	@GetMapping("/me")

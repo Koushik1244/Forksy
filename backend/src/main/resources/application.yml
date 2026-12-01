@@ -7,6 +7,18 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/forksy}
     username: ${DB_USERNAME:forksy}
     password: ${DB_PASSWORD}
+  mail:
+    host: ${FORKSY_SMTP_HOST:localhost}
+    port: ${FORKSY_SMTP_PORT:25}
+    username: ${FORKSY_SMTP_USERNAME:}
+    password: ${FORKSY_SMTP_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": ${FORKSY_SMTP_AUTH:false}
+      "[mail.smtp.starttls.enable]": ${FORKSY_SMTP_STARTTLS:false}
+      "[mail.smtp.starttls.required]": ${FORKSY_SMTP_STARTTLS:false}
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 5000
+      "[mail.smtp.writetimeout]": 5000
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
@@ -15,8 +27,14 @@ server:
 
 forksy:
   frontend-origin: ${FORKSY_FRONTEND_ORIGIN:http://localhost:3000}
+  account:
+    email-enabled: ${FORKSY_ACCOUNT_EMAILS_ENABLED:false}
+    mail-from: ${FORKSY_MAIL_FROM:no-reply@forksy.local}
 
 management:
+  health:
+    mail:
+      enabled: ${FORKSY_MAIL_HEALTH_ENABLED:false}
   endpoints:
     web:
       exposure:

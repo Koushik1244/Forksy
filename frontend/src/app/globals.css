@@ -353,6 +353,14 @@ textarea:focus-visible {
   padding: clamp(26px, 3.2vw, 44px);
 }
 
+.account-email-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+}
+
 .owned-conversations {
   max-width: 64rem;
 }

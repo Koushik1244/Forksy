@@ -6,6 +6,8 @@ import java.util.Map;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+import com.forksy.backend.auth.AccountService;
+import com.forksy.backend.auth.AccountSessionFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,6 +31,7 @@ import org.springframework.security.web.authentication.session.ChangeSessionIdAu
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
@@ -49,6 +52,8 @@ public class SecurityConfig {
 			HttpSecurity http,
 			CsrfTokenRepository csrfTokenRepository,
 			SecurityContextRepository securityContextRepository,
+			AccountService accountService,
+			LogoutHandler logoutHandler,
 			ObjectMapper objectMapper) throws Exception {
 		return http
 				.csrf(csrf -> csrf
@@ -57,6 +62,7 @@ public class SecurityConfig {
 				.cors(Customizer.withDefaults())
 				.securityContext(securityContext -> securityContext
 						.securityContextRepository(securityContextRepository))
+				.addFilterAfter(new AccountSessionFilter(accountService, logoutHandler), SecurityContextHolderFilter.class)
 				.sessionManagement(session -> session
 						.sessionAuthenticationStrategy(new ChangeSessionIdAuthenticationStrategy()))
 				.exceptionHandling(exceptionHandling -> exceptionHandling
@@ -75,8 +81,10 @@ public class SecurityConfig {
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 						.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
-						.requestMatchers("/api/v1/auth/register", "/api/v1/auth/login").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf", "/api/v1/auth/email-options").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
+								"/api/v1/auth/verify-email", "/api/v1/auth/verify-email/request",
+								"/api/v1/auth/password-reset", "/api/v1/auth/password-reset/request").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/conversations/mine").authenticated()
 						.requestMatchers(HttpMethod.GET, "/api/v1/conversations",
 								"/api/v1/conversations/**").permitAll()

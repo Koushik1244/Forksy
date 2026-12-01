@@ -13,7 +13,9 @@ class AuthRateLimiter {
 
 	enum Operation {
 		LOGIN("login", 60, 10),
-		REGISTER("register", 20, 5);
+		REGISTER("register", 20, 5),
+		VERIFICATION("verification", 20, 3),
+		RECOVERY("recovery", 20, 3);
 
 		private final String scope;
 		private final int clientLimit;

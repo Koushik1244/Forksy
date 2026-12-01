@@ -52,7 +52,8 @@ class AccountRepository {
 	Optional<AccountPrincipal> findPrincipalByEmail(String email) {
 		List<AccountPrincipal> results = jdbcTemplate.query(
 				"""
-				SELECT u.id, c.email, u.display_name, c.password_hash
+				SELECT u.id, c.email, u.display_name, c.password_hash,
+				       c.email_verified_at IS NOT NULL AS email_verified, c.credential_version
 				FROM users u
 				JOIN user_credentials c ON c.user_id = u.id
 				WHERE c.email = ?
@@ -60,6 +61,12 @@ class AccountRepository {
 				PRINCIPAL_ROW_MAPPER,
 				email);
 		return results.stream().findFirst();
+	}
+
+	boolean hasCurrentCredentials(UUID id, int version) {
+		return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+				"SELECT EXISTS (SELECT 1 FROM user_credentials WHERE user_id = ? AND credential_version = ?)",
+				Boolean.class, id, version));
 	}
 
 	private static AccountResponse mapAccount(ResultSet resultSet, int rowNumber) throws SQLException {
@@ -75,6 +82,8 @@ class AccountRepository {
 				resultSet.getObject("id", UUID.class),
 				resultSet.getString("email"),
 				resultSet.getString("display_name"),
-				resultSet.getString("password_hash"));
+				resultSet.getString("password_hash"),
+				resultSet.getBoolean("email_verified"),
+				resultSet.getInt("credential_version"));
 	}
 }

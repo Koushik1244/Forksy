@@ -693,7 +693,7 @@ class ConversationAccessIntegrationTests {
 				"INSERT INTO users (display_name) VALUES (?) RETURNING id",
 				UUID.class,
 				displayName);
-		AccountPrincipal principal = new AccountPrincipal(accountId, email, displayName, "{pbkdf2}test-hash");
+		AccountPrincipal principal = new AccountPrincipal(accountId, email, displayName, "{pbkdf2}test-hash", true, 0);
 		var authentication = UsernamePasswordAuthenticationToken.authenticated(
 				principal,
 				null,

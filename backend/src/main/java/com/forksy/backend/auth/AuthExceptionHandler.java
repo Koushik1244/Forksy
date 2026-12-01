@@ -13,6 +13,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 class AuthExceptionHandler {
+	@ExceptionHandler(EmailActionException.class)
+	ResponseEntity<ProblemDetail> emailActionFailed(EmailActionException exception) {
+		return problem(exception.status(), exception.title(), exception.getMessage());
+	}
+
 	@ExceptionHandler(AuthRateLimiter.RateLimitExceeded.class)
 	ResponseEntity<ProblemDetail> rateLimitExceeded(AuthRateLimiter.RateLimitExceeded exception) {
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(

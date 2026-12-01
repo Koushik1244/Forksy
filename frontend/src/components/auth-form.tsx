@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { AppShell } from "@/components/app-shell";
-import { apiRequestWithCsrf, getErrorMessage } from "@/lib/api";
+import { apiRequest, apiRequestWithCsrf, getErrorMessage } from "@/lib/api";
 
 interface AuthFormProps {
   mode: "login" | "register";
@@ -17,8 +17,20 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [emailEnabled, setEmailEnabled] = useState(false);
+  const [awaitingVerification, setAwaitingVerification] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isRegister = mode === "register";
+
+  useEffect(() => {
+    if (isRegister) return;
+    const controller = new AbortController();
+    void apiRequest("/api/v1/auth/email-options", { signal: controller.signal })
+      .then((response) => response.json())
+      .then((options: { enabled: boolean }) => setEmailEnabled(options.enabled))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [isRegister]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,10 +39,15 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     try {
       if (isRegister) {
-        await apiRequestWithCsrf("/api/v1/auth/register", {
+        const registration = await apiRequestWithCsrf("/api/v1/auth/register", {
           method: "POST",
           body: JSON.stringify({ email, displayName, password }),
         });
+        if (registration.status === 202) {
+          setAwaitingVerification(true);
+          setIsSubmitting(false);
+          return;
+        }
       }
 
       await apiRequestWithCsrf("/api/v1/auth/login", {
@@ -51,6 +68,19 @@ export function AuthForm({ mode }: AuthFormProps) {
       setError(getErrorMessage(requestError));
       setIsSubmitting(false);
     }
+  }
+
+  if (awaitingVerification) {
+    return (
+      <AppShell active="account" breadcrumb="Account / Verify email">
+        <section className="page-state">
+          <h1 className="page-title">Check your inbox</h1>
+          <p role="status">If your address is eligible, you’ll receive an email with a verification link.</p>
+          <p><Link className="text-link" href="/verify-email/request">Request a new verification email</Link></p>
+          <p><Link className="text-link" href="/login">Return to sign in</Link></p>
+        </section>
+      </AppShell>
+    );
   }
 
   return (
@@ -136,6 +166,12 @@ export function AuthForm({ mode }: AuthFormProps) {
               {isRegister ? "Sign in" : "Create an account"}
             </Link>
           </p>
+          {!isRegister && emailEnabled && (
+            <div className="account-email-links">
+              <Link className="text-link" href="/forgot-password">Forgot password?</Link>
+              <Link className="text-link" href="/verify-email/request">Resend verification email</Link>
+            </div>
+          )}
         </form>
       </section>
     </AppShell>

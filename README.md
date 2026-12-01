@@ -93,7 +93,7 @@ The local database port and backend listener are bound to loopback by default. F
 
 The backend exposes Spring Boot Actuator health at `http://localhost:8080/actuator/health`. The response includes database connectivity: expect HTTP 200 with `"status":"UP"` when PostgreSQL is available; otherwise the health status will be down.
 
-Account endpoints are under `/api/v1/auth`: register with an email and password, log in to receive a server-side session cookie, read the current account, and log out. The frontend provides `/register` and `/login`. Passwords are stored as PBKDF2 hashes; email is normalized to lowercase and unique. Authentication does not call an external identity or email API.
+Account endpoints are under `/api/v1/auth`: register with an email and password, log in to receive a server-side session cookie, read the current account, and log out. The frontend provides `/register` and `/login`. Passwords are stored as PBKDF2 hashes. Email is normalized to lowercase and unique.
 
 Cookie-authenticated state-changing requests require a CSRF token. Fetch `GET /api/v1/auth/csrf`, preserve its `XSRF-TOKEN` cookie, and send the returned token in the `X-XSRF-TOKEN` header. The browser frontend sends requests with credentials enabled. Authenticated users can create conversations at `/conversations/new`; owners can edit drafts at `/conversations/{id}/edit` and publish them from the record page. A signed-in reader can fork a published public or unlisted conversation; forks are independent drafts with ordered message copies and a parent link. Transcript messages retain their order, Markdown renders without raw HTML, and provider, model, author, visibility, and available timestamps are shown. Public and unlisted published conversations are readable without an account; drafts, archived conversations, and private conversations are owner-only, and inaccessible conversations return 404.
 
@@ -103,7 +103,9 @@ Signed-in authors can reopen their drafts, publications, and forks from `/conver
 
 An owner can unpublish a conversation from its record page. It returns to an editable draft, disappears from Explore, and stays available to the owner. Existing forks retain their own copies.
 
-Login and registration are rate limited per client address and normalized email over 15-minute windows. A limited request returns HTTP 429 and a Retry-After header. Deploy behind a trusted proxy before enabling forwarded headers. Email verification, password reset, and production HTTPS/cookie configuration remain future work.
+Login, registration, and email requests are rate limited per client address and normalized email in 15-minute windows. A limited request returns HTTP 429 and a Retry-After header. Deploy behind a trusted proxy before enabling forwarded headers.
+
+Enable email verification and password recovery with `FORKSY_ACCOUNT_EMAILS_ENABLED=true` and set `FORKSY_SMTP_HOST`, `FORKSY_SMTP_PORT`, `FORKSY_MAIL_FROM`, and `FORKSY_FRONTEND_ORIGIN` for the deployment. For an authenticated SMTP relay, set `FORKSY_SMTP_AUTH=true`, `FORKSY_SMTP_USERNAME`, and `FORKSY_SMTP_PASSWORD`. Set `FORKSY_SMTP_STARTTLS=true` to require STARTTLS. Provide credentials through the deployment's secret manager. With email enabled, registration returns the same response for new and existing addresses and users verify their email before signing in. Password reset links expire after 30 minutes and changing a password invalidates existing sessions. Local development defaults to immediate registration with email disabled.
 
 ## Checks
 
